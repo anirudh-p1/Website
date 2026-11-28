@@ -7,9 +7,13 @@ text is rendered as the article body.
 """
 
 from dataclasses import dataclass
+import html
+import hmac
 import itertools
+import os
 from pathlib import Path
 import re
+import tempfile
 
 import numpy as np
 import plotly.graph_objects as go
@@ -165,7 +169,9 @@ def render_superposition_plot() -> None:
 def _proper_segment_intersection(first: np.ndarray, second: np.ndarray, third: np.ndarray, fourth: np.ndarray) -> bool:
     """Return whether two segments cross away from all four endpoints."""
     def orientation(a: np.ndarray, b: np.ndarray, c: np.ndarray) -> float:
-        return float(np.cross(b - a, c - a))
+        first_vector = b - a
+        second_vector = c - a
+        return float(first_vector[0] * second_vector[1] - first_vector[1] * second_vector[0])
 
     first_turn = orientation(first, second, third)
     second_turn = orientation(first, second, fourth)
@@ -267,6 +273,120 @@ def render_body(body: str) -> None:
             st.markdown(section)
 
 
+def save_post(slug: str, title: str, subtitle: str, body: str, path: Path | None = None) -> Path:
+    """Write a post atomically, accepting only a simple filename for new posts."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", slug):
+        raise ValueError("Use only letters, numbers, underscores, and hyphens in the filename.")
+    if not title.strip() or not subtitle.strip():
+        raise ValueError("A title and subtitle are required.")
+
+    POSTS_DIR.mkdir(exist_ok=True)
+    target = path if path is not None else POSTS_DIR / f"{slug}.md"
+    if path is None and target.exists():
+        raise ValueError("A file with this filename already exists.")
+    content = f"{title.strip()}\n{subtitle.strip()}\n\n{body.strip()}\n"
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=POSTS_DIR, prefix=".post-", suffix=".tmp", delete=False
+        ) as temporary_file:
+            temporary_path = Path(temporary_file.name)
+            temporary_file.write(content)
+        temporary_path.replace(target)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+    return target
+
+
+def render_editor(posts: list[Post]) -> None:
+    """Provide an authenticated Markdown editor with a live rendered preview."""
+    editor_password = os.environ.get("BLOG_EDITOR_PASSWORD")
+    if not editor_password:
+        st.info(
+            "The writing workspace is disabled until `BLOG_EDITOR_PASSWORD` is set "
+            "in the app's environment."
+        )
+        return
+
+    if not st.session_state.get("editor_authenticated", False):
+        with st.form("editor_login"):
+            password = st.text_input("Editor password", type="password")
+            login = st.form_submit_button("Unlock writing workspace")
+        if login:
+            if hmac.compare_digest(password, editor_password):
+                st.session_state["editor_authenticated"] = True
+                st.rerun()
+            st.error("That password is not correct.")
+        return
+
+    saved_message = st.session_state.pop("editor_saved_message", None)
+    if saved_message:
+        st.success(saved_message)
+
+    st.markdown('<p class="site-kicker">Writing workspace</p><h1 class="post-title">Draft a post</h1>', unsafe_allow_html=True)
+    st.caption("Write in Markdown, use `$...$` or `$$...$$` for math, then commit to publish.")
+
+    post_by_slug = {post.slug: post for post in posts}
+    next_selection = st.session_state.pop("editor_next_selection", None)
+    if next_selection is not None:
+        st.session_state["editor_selected_slug"] = next_selection
+    selection = st.selectbox(
+        "Post",
+        [None, *post_by_slug],
+        format_func=lambda slug: "Create a new post" if slug is None else post_by_slug[slug].title,
+        key="editor_selected_slug",
+    )
+    if st.session_state.get("editor_loaded_slug", object()) != selection:
+        selected_post = post_by_slug.get(selection)
+        st.session_state["editor_title"] = selected_post.title if selected_post else ""
+        st.session_state["editor_subtitle"] = selected_post.subtitle if selected_post else ""
+        st.session_state["editor_body"] = selected_post.body if selected_post else ""
+        st.session_state["editor_filename"] = selection or ""
+        st.session_state["editor_loaded_slug"] = selection
+
+    title = st.text_input("Title", key="editor_title")
+    subtitle = st.text_input("Subtitle", key="editor_subtitle")
+    if selection is None:
+        filename = st.text_input(
+            "Filename (without .md)",
+            key="editor_filename",
+            help="Use letters, numbers, underscores, and hyphens. This becomes the post URL/navigation slug.",
+        )
+    else:
+        filename = selection
+        st.caption(f"Editing `posts/{post_by_slug[selection].path.name}`")
+    body = st.text_area("Markdown", key="editor_body", height=360)
+
+    st.markdown('<div class="rule"></div><p class="site-kicker">Preview</p>', unsafe_allow_html=True)
+    st.markdown(
+        f'<p class="post-meta">{html.escape(filename.replace("_", " "))}</p>'
+        f'<h1 class="post-title">{html.escape(title)}</h1>'
+        f'<p class="post-subtitle">{html.escape(subtitle)}</p><div class="rule"></div>',
+        unsafe_allow_html=True,
+    )
+    render_body(body)
+
+    if st.button("Commit & publish", type="primary"):
+        if selection is None and any(post.slug == filename for post in posts):
+            st.error("A post with that filename already exists. Choose a different filename.")
+            return
+        try:
+            save_post(
+                filename,
+                title,
+                subtitle,
+                body,
+                path=post_by_slug[selection].path if selection is not None else None,
+            )
+        except (OSError, ValueError) as error:
+            st.error(f"Could not publish this post: {error}")
+            return
+        st.session_state["editor_saved_message"] = f"“{title.strip()}” is now published."
+        st.session_state["editor_next_selection"] = filename
+        st.rerun()
+
+
 def main() -> None:
     st.set_page_config(page_title=SITE_CONFIG["AUTHOR_NAME"], page_icon="✳", layout="wide", initial_sidebar_state="expanded")
     inject_styles()
@@ -275,22 +395,33 @@ def main() -> None:
     with st.sidebar:
         st.markdown(f'<p class="site-name">{SITE_CONFIG["AUTHOR_NAME"]}</p><p class="site-subtitle">{SITE_CONFIG["SUBTITLE"]}</p>', unsafe_allow_html=True)
         st.markdown('<div class="rule"></div>', unsafe_allow_html=True)
-        if posts:
+        workspace = st.radio("Workspace", ["Read", "Write"], horizontal=True)
+        if workspace == "Read" and posts:
             selected_slug = st.radio("Reading list", [post.slug for post in posts], format_func=lambda slug: next(post.title for post in posts if post.slug == slug), label_visibility="collapsed")
             selected = next(post for post in posts if post.slug == selected_slug)
-        else:
+        elif workspace == "Read":
             selected = None
             st.caption("Add a .md or .txt file to posts/ to begin.")
-           
-       
+
+    if workspace == "Write":
+        render_editor(posts)
+        return
 
     if selected is None:
         st.markdown('<p class="site-kicker">Welcome</p><h1 class="post-title">A quiet place for unfinished ideas.</h1><p class="post-subtitle">Your first essay will appear here when you add it to the posts folder.</p>', unsafe_allow_html=True)
         return
 
-    st.markdown(f'<p class="post-meta">{selected.slug.replace("_", " ")}</p><h1 class="post-title">{selected.title}</h1><p class="post-subtitle">{selected.subtitle}</p><div class="rule"></div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<p class="post-meta">{html.escape(selected.slug.replace("_", " "))}</p>'
+        f'<h1 class="post-title">{html.escape(selected.title)}</h1>'
+        f'<p class="post-subtitle">{html.escape(selected.subtitle)}</p><div class="rule"></div>',
+        unsafe_allow_html=True,
+    )
     render_body(selected.body)
-    st.markdown(f'<div class="footer">{SITE_CONFIG["AUTHOR_NAME"]} · {selected.title}</div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="footer">{SITE_CONFIG["AUTHOR_NAME"]} · {html.escape(selected.title)}</div>',
+        unsafe_allow_html=True,
+    )
 
 
 if __name__ == "__main__":
