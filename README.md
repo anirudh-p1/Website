@@ -9,41 +9,52 @@ Website/
 ├── main.py
 ├── requirements.txt
 └── posts/
-	└── 1_3b1b_blog.md
+    └── 1_3b1b_blog.md
 ```
 
-Each post uses this format:
+## Write a post
 
-```text
-Title
-Subtitle
+In GitHub, create a new `.md` file inside `posts/`, or copy an existing post.
+The first line is the title, the second is the subtitle, and the rest is the
+article:
 
-Markdown body, including $inline$ or $$block$$ LaTeX and fenced code.
+```markdown
+A New Idea
+A short description
+
+Write normally in Markdown. Inline math: \(a^2 + b^2 = c^2\).
+
+\[
+\int_0^1 x^2\,dx = \frac{1}{3}
+\]
 ```
 
-Filenames control navigation order. Keep the first two lines as the title and
-subtitle; everything after them is the page body. The special token
-`[INSERT_PLOT_SUPERPOSITION]` inserts the interactive Plotly visualization.
+Filenames are used for navigation order. Once the file is committed to GitHub,
+the site discovers it on its next run.
 
-## Write and publish in the app
+## Add an interactive demo
 
-Choose **Write** in the sidebar to create or edit a post. The preview updates as
-you type, including Markdown and LaTeX. **Commit & publish** saves the post in
-`posts/` and makes it available in the reading list.
+Write a self-contained HTML/CSS/JavaScript demo inside an `html interactive`
+fence. The demo runs in an isolated frame, so its styles and JavaScript stay
+separate from the article and site. For example:
 
-The writing workspace is password-protected. Set `BLOG_EDITOR_PASSWORD` in the
-environment where Streamlit runs before starting the app:
-
-```bash
-export BLOG_EDITOR_PASSWORD='choose-a-private-password'
-streamlit run main.py
+````markdown
+```html interactive
+<label>
+  Speed: <input id="speed" type="range" min="1" max="10" value="4">
+  <output id="value">4</output>
+</label>
+<script>
+  const speed = document.querySelector("#speed");
+  const value = document.querySelector("#value");
+  speed.addEventListener("input", () => value.value = speed.value);
+</script>
 ```
+````
 
-For a hosted deployment, configure this as an environment secret in the hosting
-service rather than putting the password in the repository. The editor writes
-to the app's filesystem; some hosting services reset filesystem changes when
-the app restarts. For durable changes on those services, also save the Markdown
-file in the repository.
+Only add interactive code you trust, as it runs in the reader's browser. The
+site runs HTML, CSS, and JavaScript from these blocks; Python code remains
+displayed as code and is not executed.
 
 ## Run
 
@@ -54,4 +65,4 @@ pip install -r requirements.txt
 streamlit run main.py
 ```
 
-Edit `SITE_CONFIG` at the top of `main.py` to update the author identity and social links globally.
+Edit `SITE_CONFIG` at the top of `main.py` to update the author identity.
