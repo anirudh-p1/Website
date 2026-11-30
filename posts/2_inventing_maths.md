@@ -548,22 +548,141 @@ You might wonder if you can find other, more general truths about these infinite
 \end{aligned}
 \]
 
+To do so, you analyse your work to find arbitrary decisions. After all, you've learnt from extensive training that arbitrary decisions hinder generality. 
 
-
-
-
-Start somewhere comfortable:
+For instance, when you were shrinking the distance between your objects, you could have chosen a proportion other than a half, maybe nine tenths, and cut the rightmost piece into the same proportions and continue. Continuing this, you'd also find
 
 \[
-\frac12+\frac14+\frac18+\cdots+\frac12^{n}+\cdots=1
+\frac{9}{10} + \frac{9}{100} + \frac{9}{1000} + \cdots = 1
 \]
 
-The partial sums are
-\(1,\frac32,\frac74,\frac{15}{8},\ldots\). They get closer to \(2\), and the
-unfilled gap keeps getting smaller. This feels convincing before we have said
-exactly what “closer” means.
+To your friends who say that this doesn't equal one, and just approaches it, you can just smile, because you know that with infinite sums, to approach and to equal mean the same thing. 
 
-Now double every term:
+To be more general about it, let's say you cut your interval into sizes \(p\) and \(1-p\), where \(p\) is any number between zero and one. Cutting the size \(p\) into similar proportions would give you pieces of \(p^2\) and \(p(1-p)\). 
+
+Continuing on, you'd see you get
+
+\[
+(1-p) + p(1-p) + p^2(1-p) + p^3(1-p) + \cdots = 1
+\]
+
+```html interactive
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+  .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .slider-wrap { display: flex; align-items: center; gap: 10px; font: 14px ui-monospace, monospace; color: #4A4843; }
+  input[type="range"] { width: 130px; accent-color: #B45635; cursor: pointer; }
+  .buttons { display: flex; gap: 8px; }
+  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
+  button:hover:not(:disabled) { background: #9A4629; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button.secondary { background: #FAF9F6; color: #1E1E1E; border-color: #D9D6CE; }
+  button.secondary:hover:not(:disabled) { background: #F1EFE9; }
+  .bar-wrap { border: 1px solid #D9D6CE; border-radius: 6px; padding: 6px; background: #FDFCFB; margin-bottom: 14px; }
+  .bar { display: flex; height: 54px; width: 100%; border-radius: 4px; overflow: hidden; gap: 2px; }
+  .piece { display: flex; align-items: center; justify-content: center; font: 12px ui-monospace, monospace; font-weight: 600; overflow: hidden; white-space: nowrap; transition: width 0.25s ease; }
+  .piece-kept { background: #E6B566; color: #1E1E1E; border-radius: 3px; }
+  .piece-rem { background: #B45635; color: white; border-radius: 3px; }
+  .sum-readout { padding: 10px 14px; border-radius: 5px; background: #FAF9F6; border-left: 3px solid #B45635; font: 14px ui-monospace, monospace; color: #1E1E1E; overflow-x: auto; white-space: nowrap; }
+</style>
+
+<div class="card">
+  <div class="top-row">
+    <div class="slider-wrap">
+      <span>Ratio p: <strong id="pLabel">0.50</strong></span>
+      <input id="pSlider" type="range" min="15" max="75" step="5" value="50">
+    </div>
+    <div class="buttons">
+      <button id="cutBtn">Cut rightmost piece</button>
+      <button id="resetBtn" class="secondary">Reset</button>
+    </div>
+  </div>
+
+  <div class="bar-wrap">
+    <div class="bar" id="bar"></div>
+  </div>
+
+  <div class="sum-readout" id="sumReadout"></div>
+</div>
+
+<script>
+  const pSlider = document.querySelector("#pSlider");
+  const pLabel = document.querySelector("#pLabel");
+  const cutBtn = document.querySelector("#cutBtn");
+  const resetBtn = document.querySelector("#resetBtn");
+  const bar = document.querySelector("#bar");
+  const sumReadout = document.querySelector("#sumReadout");
+
+  let cuts = 1; // 1 cut = (1 - p) on left, p on right
+
+  function termLabel(k) {
+    if (k === 0) return "1-p";
+    if (k === 1) return "p(1-p)";
+    return `p^${k}(1-p)`;
+  }
+
+  function remLabel(k) {
+    return k === 1 ? "p" : `p^${k}`;
+  }
+
+  function render() {
+    const p = Number(pSlider.value) / 100;
+    pLabel.textContent = p.toFixed(2);
+    bar.innerHTML = "";
+
+    const sumTerms = new Array();
+
+    for (let k = 0; k < cuts; k++) {
+      const widthPct = Math.pow(p, k) * (1 - p) * 100;
+      const div = document.createElement("div");
+      div.className = "piece piece-kept";
+      div.style.width = widthPct + "%";
+      if (widthPct > 6) div.textContent = termLabel(k);
+      bar.appendChild(div);
+      sumTerms.push(termLabel(k));
+    }
+
+    const remPct = Math.pow(p, cuts) * 100;
+    const remDiv = document.createElement("div");
+    remDiv.className = "piece piece-rem";
+    remDiv.style.width = remPct + "%";
+    if (remPct > 4) remDiv.textContent = remLabel(cuts);
+    bar.appendChild(remDiv);
+
+    sumReadout.textContent = `1 = ${sumTerms.join(" + ")} + [${remLabel(cuts)}]`;
+    cutBtn.disabled = cuts >= 7;
+  }
+
+  cutBtn.addEventListener("click", () => {
+    if (cuts < 7) {
+      cuts++;
+      render();
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    cuts = 1;
+    render();
+  });
+
+  pSlider.addEventListener("input", () => {
+    render();
+  });
+
+  render();
+</script>
+```
+
+
+
+
+
+
+
+
+
 
 \[
 S=1+2+4+8+\cdots.
