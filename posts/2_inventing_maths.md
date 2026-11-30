@@ -586,6 +586,8 @@ Continuing on, you'd see you get
   .piece-kept { background: #E6B566; color: #1E1E1E; border-radius: 3px; }
   .piece-rem { background: #B45635; color: white; border-radius: 3px; }
   .sum-readout { padding: 10px 14px; border-radius: 5px; background: #FAF9F6; border-left: 3px solid #B45635; font: 14px ui-monospace, monospace; color: #1E1E1E; overflow-x: auto; white-space: nowrap; }
+  .rem-tag { color: #B45635; font-weight: 700; }
+  sup { font-size: 0.72em; line-height: 0; }
 </style>
 
 <div class="card">
@@ -615,16 +617,16 @@ Continuing on, you'd see you get
   const bar = document.querySelector("#bar");
   const sumReadout = document.querySelector("#sumReadout");
 
-  let cuts = 1; // 1 cut = (1 - p) on left, p on right
+  let cuts = 1;
 
-  function termLabel(k) {
+  function termHTML(k) {
     if (k === 0) return "1-p";
     if (k === 1) return "p(1-p)";
-    return `p^${k}(1-p)`;
+    return `p<sup>${k}</sup>(1-p)`;
   }
 
-  function remLabel(k) {
-    return k === 1 ? "p" : `p^${k}`;
+  function remHTML(k) {
+    return k === 1 ? "p" : `p<sup>${k}</sup>`;
   }
 
   function render() {
@@ -639,19 +641,19 @@ Continuing on, you'd see you get
       const div = document.createElement("div");
       div.className = "piece piece-kept";
       div.style.width = widthPct + "%";
-      if (widthPct > 6) div.textContent = termLabel(k);
+      if (widthPct > 6) div.innerHTML = termHTML(k);
       bar.appendChild(div);
-      sumTerms.push(termLabel(k));
+      sumTerms.push(termHTML(k));
     }
 
     const remPct = Math.pow(p, cuts) * 100;
     const remDiv = document.createElement("div");
     remDiv.className = "piece piece-rem";
     remDiv.style.width = remPct + "%";
-    if (remPct > 4) remDiv.textContent = remLabel(cuts);
+    if (remPct > 4) remDiv.innerHTML = remHTML(cuts);
     bar.appendChild(remDiv);
 
-    sumReadout.textContent = `1 = ${sumTerms.join(" + ")} + [${remLabel(cuts)}]`;
+    sumReadout.innerHTML = `1 = ${sumTerms.join(" + ")} + <span class="rem-tag">${remHTML(cuts)}</span>`;
     cutBtn.disabled = cuts >= 7;
   }
 
@@ -667,13 +669,20 @@ Continuing on, you'd see you get
     render();
   });
 
-  pSlider.addEventListener("input", () => {
-    render();
-  });
+  pSlider.addEventListener("input", render);
 
   render();
 </script>
 ```
+
+
+
+
+
+
+
+
+
 
 
 
