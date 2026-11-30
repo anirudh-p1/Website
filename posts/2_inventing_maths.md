@@ -1,7 +1,5 @@
 What does it feel like to invent maths?
-A guided sandbox about patterns, paradoxes, and changing the rules of distance.
 
-You are not starting with a definition. You are starting with a hunch.
 
 You spot a pattern, push it a little too far, and get an answer that cannot be
 right. Now you have a choice: throw the pattern away, or ask which rule you
