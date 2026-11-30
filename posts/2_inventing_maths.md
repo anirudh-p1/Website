@@ -461,14 +461,14 @@ You take out your pen, and write down what it means for an infinite sum to equal
 </div>
 
 <script>
-  const statements = [
+  const statements = new Array(
     { id: 1, text: "Generate a list of numbers by cutting off your sum at finite points." },
     { id: 2, text: "Pick any desired target distance around X, no matter how small." },
     { id: 3, text: "Go far enough down your list of finite sums." },
     { id: 4, text: "From that point onward, every number falls within that tiny distance of X." }
-  ];
+  );
 
-  const initialOrder =;
+  const initialOrder = new Array(3, 1, 4, 2);
 
   const slotsEl = document.querySelector("#slots");
   const poolEl = document.querySelector("#pool");
@@ -476,7 +476,7 @@ You take out your pen, and write down what it means for an infinite sum to equal
   const resetBtn = document.querySelector("#resetBtn");
   const statusEl = document.querySelector("#status");
 
-  let placedIds = [];
+  let placedIds = new Array();
 
   function render() {
     slotsEl.classList.remove("solved");
@@ -525,7 +525,7 @@ You take out your pen, and write down what it means for an infinite sum to equal
   });
 
   resetBtn.addEventListener("click", () => {
-    placedIds = [];
+    placedIds = new Array();
     statusEl.textContent = "";
     render();
   });
