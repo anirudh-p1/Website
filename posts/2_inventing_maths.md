@@ -40,13 +40,13 @@ One day, you are pondering the nature of distances between two objects, and you 
 ```html interactive
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
-  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+  html, body { height: 100%; margin: 0; padding: 12px 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; display: flex; align-items: center; justify-content: center; }
+  .card { width: 100%; max-width: 720px; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
   .controls { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
   input[type="range"] { flex: 1; accent-color: #B45635; cursor: pointer; }
   button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 16px; font: inherit; cursor: pointer; font-weight: 500; }
   button:hover { background: #9A4629; }
-  .viewport { position: relative; height: 110px; border: 1px solid #D9D6CE; border-radius: 6px; background: #FDFCFB; overflow: hidden; }
+  .viewport { position: relative; height: 130px; border: 1px solid #D9D6CE; border-radius: 6px; background: #FDFCFB; overflow: hidden; }
   .grid { position: absolute; inset: 0; background-image: linear-gradient(to right, #EAE7E0 1px, transparent 1px); background-size: 40px 100%; }
   .line { position: absolute; top: 50%; left: 18%; height: 2px; background: #E6B566; transform: translateY(-50%); }
   .dot { position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; transform: translate(-50%, -50%); }
@@ -108,6 +108,7 @@ One day, you are pondering the nature of distances between two objects, and you 
   draw();
 </script>
 ```
+
 As fond as maths as you are, you want to capture this paradoxical feeling with numbers.
 
 You start by placing to objects on a number line. The first at \(0\), and next at \(1\).
