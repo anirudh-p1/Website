@@ -701,7 +701,7 @@ This doesn't even seem reasonable.
 
 On the one hand, rigour would dictate that you ignore these, as the list of sums that you generate by cutting of the numbers at finite points doesn't approach anything. 
 
-But you are a curious mathematician, not a robot, so you don't let the fact that something is not sensible stop you. 
+But you are a curious mathematician, not a robot, so you don't let the fact that something is not sensible stop you. Till 7:37
 
 
 
