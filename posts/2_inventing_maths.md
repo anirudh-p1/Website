@@ -536,7 +536,17 @@ You take out your pen, and write down what it means for an infinite sum to equal
 
 In doing this, you just invented some maths, but it never felt like you were pulling things out of thin air. You were just trying to justify what it was the universe gave you in the first place. 
 
+## 2. Seeking generality
 
+You might wonder if you can find other, more general truths about these infinite sums you invented.
+
+\[
+\begin{aligned}
+1 + x + x^2 + x^3 + \cdots &= ?  \\[8pt]
+1 + \frac{1}{4} + \frac{1}{9} + \frac{1}{16} + \cdots &= ? \\[8pt]
+1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \cdots &= ?
+\end{aligned}
+\]
 
 
 
