@@ -230,11 +230,29 @@ Now, you move the first object towards the second, such that with each step, the
 You keep track of the numbers this object touches in its march.
 
 \[
-\frac{1}{2}, \frac{1}{2} + \frac{1}{4} = \frac{3}{4}, \frac{1}{2} + \frac{1}{4} + \frac{1}{8} = \frac{7}{8}, \cdot
+\frac{1}{2}, \; \frac{1}{2} + \frac{1}{4} = \frac{3}{4}, \; \frac{1}{2} + \frac{1}{4} + \frac{1}{8} = \frac{7}{8}, \; ...
+\]
+
+You notice each number is written as a slightly longer sum, with one more power of two in it. As such, you are tempted to say if they approach anything, it should be the sum that contains the reciprocal of every power of two.
+
+\[
+\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots + \frac{1}{2^n} + \cdots 
 \]
 
 
+On the other hand, you can see geometrically that these numbers approach one. 
 
+So we want to say one, and some kind of infinite sum are the same thing.
+
+\[
+1 = \sum_{n=1}^{\infty} \frac{1}{2^n}
+\]
+
+But how do you add infinitely many things? Clearly no human, computer or physical thing could ever perform this task.
+
+But if you approach maths with a sense of audacity, you stand strong against any ridicule, and try to make sense of this thing you've written down, because you feel you discovered it.
+
+So, how exactly do you, a mathematician, go about defining infinite sums?
 
 
 
