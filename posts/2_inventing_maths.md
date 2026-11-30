@@ -33,7 +33,6 @@ Now, think about what you might be feeling, what would that feel like for you?
 
 Maybe you'd feel stuck or confused a lot of the time, but let's have a think about one way that the successful parts of it might go.
 
-<br>
 
 One day, you are pondering the nature of distances between two objects, and you see that no matter how close two objects are, they can always be brought a little bit closer without ever touching.
 
@@ -43,115 +42,67 @@ One day, you are pondering the nature of distances between two objects, and you 
   * { box-sizing: border-box; }
   body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
   .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
-  .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-  .metrics { font: 14px ui-monospace, monospace; color: #4A4843; }
-  .metrics strong { color: #B45635; font-size: 16px; }
-  .btn-group { display: flex; gap: 8px; }
-  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 14px; font: inherit; cursor: pointer; font-weight: 500; transition: all 0.15s ease; }
+  .controls { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  input[type="range"] { flex: 1; accent-color: #B45635; cursor: pointer; }
+  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 16px; font: inherit; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
   button:hover { background: #9A4629; }
-  button.secondary { background: #FAF9F6; color: #1E1E1E; border-color: #D9D6CE; }
-  button.secondary:hover { background: #F1EFE9; }
-  .viewport { position: relative; height: 130px; border: 1px solid #D9D6CE; border-radius: 6px; background: #FDFCFB; overflow: hidden; margin-bottom: 12px; }
-  .ruler-ticks { position: absolute; inset: 0; background-image: linear-gradient(to right, #EAE7E0 1px, transparent 1px); background-size: 40px 100%; }
-  .gap-line { position: absolute; top: 50%; height: 2px; background: #E6B566; transform: translateY(-50%); transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
-  .gap-label { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font: 12px ui-monospace, monospace; color: #8E8A80; background: #FDFCFB; padding: 2px 6px; border-radius: 4px; border: 1px solid #EAE7E0; white-space: nowrap; }
-  .orb { position: absolute; top: 50%; width: 28px; height: 28px; border-radius: 50%; transform: translate(-50%, -50%); transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1); display: flex; align-items: center; justify-content: center; font: 12px ui-monospace, monospace; font-weight: bold; color: white; }
-  .orb-a { background: #1E1E1E; }
-  .orb-b { background: #B45635; }
-  .caption { font-size: 13px; color: #6B6963; min-height: 20px; }
+  .viewport { position: relative; height: 110px; border: 1px solid #D9D6CE; border-radius: 6px; background: #FDFCFB; overflow: hidden; }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(to right, #EAE7E0 1px, transparent 1px); background-size: 40px 100%; transition: background-size 0.25s ease; }
+  .line { position: absolute; top: 50%; height: 2px; background: #E6B566; transform: translateY(-50%); }
+  .dot { position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; transform: translate(-50%, -50%); }
+  .dot-fixed { left: 20%; background: #1E1E1E; }
+  .dot-moving { background: #B45635; }
 </style>
 
 <div class="card">
-  <div class="header-row">
-    <div class="metrics">
-      Distance: <strong id="distVal">1</strong> &nbsp;|&nbsp; Magnifier: <strong id="zoomVal">1×</strong>
-    </div>
-    <div class="btn-group">
-      <button id="closerBtn">Move halfway closer</button>
-      <button id="zoomBtn" class="secondary">Magnify 2×</button>
-      <button id="resetBtn" class="secondary">Reset</button>
-    </div>
+  <div class="controls">
+    <input id="slider" type="range" min="0" max="100" value="20">
+    <button id="magnify">Magnify</button>
   </div>
-
   <div class="viewport">
-    <div class="ruler-ticks" id="ticks"></div>
-    <div class="gap-label" id="gapLabel">Gap = 1 unit</div>
-    <div class="gap-line" id="gapLine"></div>
-    <div class="orb orb-a" id="orbA">A</div>
-    <div class="orb orb-b" id="orbB">B</div>
-  </div>
-
-  <div class="caption" id="caption">
-    Click <strong>Move halfway closer</strong> to halve the gap. Whenever they look like they are about to touch, hit <strong>Magnify 2×</strong>.
+    <div class="grid" id="grid"></div>
+    <div class="line" id="line"></div>
+    <div class="dot dot-fixed"></div>
+    <div class="dot dot-moving" id="dotB"></div>
   </div>
 </div>
 
 <script>
-  const distVal = document.querySelector("#distVal");
-  const zoomVal = document.querySelector("#zoomVal");
-  const gapLabel = document.querySelector("#gapLabel");
-  const gapLine = document.querySelector("#gapLine");
-  const orbA = document.querySelector("#orbA");
-  const orbB = document.querySelector("#orbB");
-  const ticks = document.querySelector("#ticks");
-  const caption = document.querySelector("#caption");
+  const slider = document.querySelector("#slider");
+  const magnify = document.querySelector("#magnify");
+  const dotB = document.querySelector("#dotB");
+  const line = document.querySelector("#line");
+  const grid = document.querySelector("#grid");
 
-  let step = 0; // distance = 2^(-step)
-  let zoom = 0; // magnification = 2^zoom
+  let zoomLevel = 0;
 
-  function render() {
-    const dist = Math.pow(2, -step);
-    const mag = Math.pow(2, zoom);
-    
-    // Format distance cleanly as fraction or scientific notation
-    distVal.textContent = step === 0 ? "1" : (step <= 12 ? `1/${Math.pow(2, step)}` : dist.toExponential(2));
-    zoomVal.textContent = mag >= 1024 ? `${mag.toExponential(1)}×` : `${mag}×`;
+  function update() {
+    // Slider goes 0 -> 100; distance shrinks exponentially so it never reaches 0
+    const t = Number(slider.value) / 100;
+    const realDist = Math.pow(0.05, t); // Ranges from 1 down to 0.05
+    const magnifiedDist = realDist * Math.pow(2.5, zoomLevel);
 
-    // Visual separation in percentage of viewport width (base separation = 60%)
-    const visualGapPct = Math.min(82, 60 * Math.pow(2, zoom - step));
-    const leftPct = 50 - visualGapPct / 2;
-    const rightPct = 50 + visualGapPct / 2;
+    // Fixed dot sits at 20%, moving dot sits to its right
+    const startPct = 20;
+    const spanPct = Math.min(75, 65 * magnifiedDist);
+    const endPct = startPct + spanPct;
 
-    orbA.style.left = leftPct + "%";
-    orbB.style.left = rightPct + "%";
-    gapLine.style.left = leftPct + "%";
-    gapLine.style.width = visualGapPct + "%";
+    dotB.style.left = endPct + "%";
+    line.style.left = startPct + "%";
+    line.style.width = spanPct + "%";
 
-    // Adjust background grid density subtly with zoom
-    const gridPx = 20 + ((zoom % 3) * 15);
-    ticks.style.backgroundSize = `${gridPx}px 100%`;
-
-    if (visualGapPct < 4) {
-      gapLabel.textContent = "Too close to see! Click Magnify 2×";
-      caption.innerHTML = "They look like they are touching—but only because our zoom is too low. Hit <strong>Magnify 2×</strong> to reveal the space still between them.";
-    } else {
-      gapLabel.textContent = step === 0 ? "Gap = 1" : `Gap = 1/${Math.pow(2, step)}`;
-      if (step > 0) {
-        caption.innerHTML = `Step ${step}: Still separated by <strong>1/${Math.pow(2, step)}</strong>. No matter how many times you halve it, the distance never hits zero.`;
-      }
-    }
+    const gridSize = 20 + ((zoomLevel * 18) % 60);
+    grid.style.backgroundSize = `${gridSize}px 100%`;
   }
 
-  document.querySelector("#closerBtn").addEventListener("click", () => {
-    step++;
-    // Auto-zoom gently if they get completely stacked so the user sees it never reaches 0
-    if (zoom - step < -4) zoom++;
-    render();
+  magnify.addEventListener("click", () => {
+    zoomLevel++;
+    update();
   });
 
-  document.querySelector("#zoomBtn").addEventListener("click", () => {
-    zoom++;
-    render();
-  });
+  slider.addEventListener("input", update);
 
-  document.querySelector("#resetBtn").addEventListener("click", () => {
-    step = 0;
-    zoom = 0;
-    caption.innerHTML = "Click <strong>Move halfway closer</strong> to halve the gap. Whenever they look like they are about to touch, hit <strong>Magnify 2×</strong>.";
-    render();
-  });
-
-  render();
+  update();
 </script>
 ```
 
