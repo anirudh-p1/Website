@@ -520,7 +520,7 @@ You take out your pen, and write down what it means for an infinite sum to equal
       slotsEl.classList.add("solved");
       statusEl.textContent = "Spot on! That is the exact definition of convergence.";
     } else {
-      statusEl.textContent = "Not quite in order—try rearranging the steps!";
+      statusEl.textContent = "Not quite in order, try rearranging the steps!";
     }
   });
 
