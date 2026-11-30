@@ -597,7 +597,7 @@ Continuing on, you'd see you get
       <input id="pSlider" type="range" min="15" max="75" step="5" value="50">
     </div>
     <div class="buttons">
-      <button id="cutBtn">Cut rightmost piece</button>
+      <button id="cutBtn">Cut</button>
       <button id="resetBtn" class="secondary">Reset</button>
     </div>
   </div>
@@ -675,13 +675,33 @@ Continuing on, you'd see you get
 </script>
 ```
 
+Then, dividing both sides by \(1-p\), you get this nice formula.
 
+\[
+1 + p + p^2 + p^3 + \cdots = \frac{1}{1 - p}
+\]
 
+In this formula, the universe has offered a weird form of nonsense. Even thought the way you discovered it only makes sense for values of \(p\) between zero and one, the right hand side still makes sense for any other numbers, except maybe negative one. 
 
+For instance, plugging in negative one, the equation gives 
 
+\[
+1 - 1 + 1 - 1 + 1 - \cdots = \frac{1}{2}
+\]
 
+This feels both pretty silly, and also the only thing it could be.
 
+Plugging in two, the equation reads
 
+\[
+1 + 2 + 4 + 8 + \cdots = -1
+\]
+
+This doesn't even seem reasonable. 
+
+On the one hand, rigour would dictate that you ignore these, as the list of sums that you generate by cutting of the numbers at finite points doesn't approach anything. 
+
+But you are a curious mathematician, not a robot, so you don't let the fact that something is not sensible stop you. 
 
 
 
