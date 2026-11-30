@@ -1,9 +1,6 @@
-3B1B Blog
-Notes on visual mathematics, intuition, and the ideas behind 3Blue1Brown.
 
-This is the home for the 3Blue1Brown blog. Replace this text with your first
-post, or add another Markdown file to the `posts/` folder when you are ready
-for a second page.
+
+So, What would it feel like to invent maths?
 
 ## Start writing
 
