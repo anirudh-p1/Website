@@ -10,17 +10,13 @@ the following: Take all the powers of two, and add then together. What does this
 
 Well, if I told you the answer was \(-1\), what would you think? 
 
+Maybe you'd say I was utterly wrong, or maybe you'd feel intrigued as to how I got there.
+Either way, both opinions reflect the spirit of mathematics as a subject torn by the conflicting yet not so
+dissimilar ideas of rigour and abstraction.
 
 
 
 
-
-You spot a pattern, push it a little too far, and get an answer that cannot be
-right. Now you have a choice: throw the pattern away, or ask which rule you
-quietly assumed. This is a small mathematical sandbox inspired by
-3Blue1Brown's *What does it feel like to invent maths?* The point is not to
-memorize a new kind of number. It is to get your hands on the discomfort that
-makes a new kind of number worth inventing.
 
 ## 1. A pattern that seems to add up
 
