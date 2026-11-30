@@ -47,7 +47,7 @@ One day, you are pondering the nature of distances between two objects, and you 
   button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 16px; font: inherit; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
   button:hover { background: #9A4629; }
   .viewport { position: relative; height: 110px; border: 1px solid #D9D6CE; border-radius: 6px; background: #FDFCFB; overflow: hidden; }
-  .grid { position: absolute; inset: 0; background-image: linear-gradient(to right, #EAE7E0 1px, transparent 1px); background-size: 40px 100%; transition: background-size 0.25s ease; }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(to right, #EAE7E0 1px, transparent 1px); background-size: 40px 100%; transition: background-size 0.2s ease; }
   .line { position: absolute; top: 50%; height: 2px; background: #E6B566; transform: translateY(-50%); }
   .dot { position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; transform: translate(-50%, -50%); }
   .dot-fixed { left: 20%; background: #1E1E1E; }
@@ -56,7 +56,7 @@ One day, you are pondering the nature of distances between two objects, and you 
 
 <div class="card">
   <div class="controls">
-    <input id="slider" type="range" min="0" max="100" value="20">
+    <input id="slider" type="range" min="0" max="100" value="25">
     <button id="magnify">Magnify</button>
   </div>
   <div class="viewport">
@@ -74,29 +74,35 @@ One day, you are pondering the nature of distances between two objects, and you 
   const line = document.querySelector("#line");
   const grid = document.querySelector("#grid");
 
-  let zoomLevel = 0;
+  let scale = 65; // Current visual width (%) at slider = 0
+  let gridScale = 40;
+
+  function getVisualSpan() {
+    // Slider goes 0 -> 100; shrinks gap smoothly down to 4% of current view (never touching)
+    const t = Number(slider.value) / 100;
+    return scale * Math.pow(0.05, t);
+  }
 
   function update() {
-    // Slider goes 0 -> 100; distance shrinks exponentially so it never reaches 0
-    const t = Number(slider.value) / 100;
-    const realDist = Math.pow(0.05, t); // Ranges from 1 down to 0.05
-    const magnifiedDist = realDist * Math.pow(2.5, zoomLevel);
-
-    // Fixed dot sits at 20%, moving dot sits to its right
     const startPct = 20;
-    const spanPct = Math.min(75, 65 * magnifiedDist);
+    const spanPct = getVisualSpan();
     const endPct = startPct + spanPct;
 
     dotB.style.left = endPct + "%";
     line.style.left = startPct + "%";
     line.style.width = spanPct + "%";
-
-    const gridSize = 20 + ((zoomLevel * 18) % 60);
-    grid.style.backgroundSize = `${gridSize}px 100%`;
   }
 
   magnify.addEventListener("click", () => {
-    zoomLevel++;
+    const currentSpan = getVisualSpan();
+    // Zoom in so the current gap stretches back out across the viewport
+    const zoomFactor = Math.min(4, 65 / currentSpan);
+    scale = currentSpan * zoomFactor;
+    slider.value = 0;
+
+    gridScale = ((gridScale * zoomFactor - 20) % 60) + 20;
+    grid.style.backgroundSize = `${gridScale}px 100%`;
+
     update();
   });
 
