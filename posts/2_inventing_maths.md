@@ -123,7 +123,7 @@ Now, you move the first object towards the second, such that with each step, the
   .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
   .distance-box { font: 15px ui-monospace, monospace; color: #4A4843; }
   .distance-box strong { color: #B45635; font-size: 18px; }
-  .buttons { display: flex; gap: 8px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
   button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 14px; font: inherit; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
   button:hover:not(:disabled) { background: #9A4629; }
   button:disabled { opacity: 0.4; cursor: default; }
@@ -146,8 +146,9 @@ Now, you move the first object towards the second, such that with each step, the
       Distance remaining: <strong id="distFraction">1</strong>
     </div>
     <div class="buttons">
-      <button id="backBtn" class="secondary" disabled>← Move backward</button>
-      <button id="fwdBtn">Move forward →</button>
+      <button id="backBtn" class="secondary" disabled>Move backward</button>
+      <button id="fwdBtn">Move forward</button>
+      <button id="resetBtn" class="secondary" disabled>Reset</button>
     </div>
   </div>
 
@@ -168,7 +169,7 @@ Now, you move the first object towards the second, such that with each step, the
     </div>
   </div>
 
-  <div class="pos-readout" id="posReadout">Position: 0</div>
+  <div class="pos-readout" id="posReadout">Position: 0 (Step 0)</div>
 </div>
 
 <script>
@@ -178,6 +179,7 @@ Now, you move the first object towards the second, such that with each step, the
   const gapBar = document.querySelector("#gapBar");
   const fwdBtn = document.querySelector("#fwdBtn");
   const backBtn = document.querySelector("#backBtn");
+  const resetBtn = document.querySelector("#resetBtn");
 
   let step = 0;
 
@@ -198,6 +200,7 @@ Now, you move the first object towards the second, such that with each step, the
     }
 
     backBtn.disabled = step === 0;
+    resetBtn.disabled = step === 0;
     fwdBtn.disabled = step >= 30;
   }
 
@@ -213,6 +216,11 @@ Now, you move the first object towards the second, such that with each step, the
       step--;
       render();
     }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    step = 0;
+    render();
   });
 
   render();
