@@ -468,7 +468,6 @@ You take out your pen, and write down what it means for an infinite sum to equal
     { id: 4, text: "From that point onward, every number falls within that tiny distance of X." }
   ];
 
-  // Scrambled initial display order
   const initialOrder =;
 
   const slotsEl = document.querySelector("#slots");
@@ -484,7 +483,6 @@ You take out your pen, and write down what it means for an infinite sum to equal
     slotsEl.innerHTML = "";
     poolEl.innerHTML = "";
 
-    // Render placed statements
     placedIds.forEach((id, index) => {
       const item = statements.find(s => s.id === id);
       const btn = document.createElement("button");
@@ -498,7 +496,6 @@ You take out your pen, and write down what it means for an infinite sum to equal
       slotsEl.appendChild(btn);
     });
 
-    // Render remaining pool statements
     initialOrder.forEach(id => {
       if (!placedIds.includes(id)) {
         const item = statements.find(s => s.id === id);
