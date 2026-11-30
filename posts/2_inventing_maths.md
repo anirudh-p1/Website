@@ -113,9 +113,111 @@ As fond as maths as you are, you want to capture this paradoxical feeling with n
 
 You start by placing to objects on a number line. The first at \(0\), and next at \(1\).
 
+Now, you move the first object towards the second, such that with each step, the distance between them is cut in half.
 
+```html interactive
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .distance-box { font: 15px ui-monospace, monospace; color: #4A4843; }
+  .distance-box strong { color: #B45635; font-size: 18px; }
+  .buttons { display: flex; gap: 8px; }
+  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 14px; font: inherit; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
+  button:hover:not(:disabled) { background: #9A4629; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.secondary { background: #FAF9F6; color: #1E1E1E; border-color: #D9D6CE; }
+  button.secondary:hover:not(:disabled) { background: #F1EFE9; }
+  .line-wrap { position: relative; height: 90px; padding: 0 36px; display: flex; align-items: center; }
+  .number-line { position: relative; width: 100%; height: 2px; background: #8E8A80; }
+  .tick { position: absolute; top: -6px; width: 2px; height: 14px; background: #8E8A80; transform: translateX(-50%); }
+  .tick-label { position: absolute; top: 16px; transform: translateX(-50%); font: 13px ui-monospace, monospace; color: #6B6963; }
+  .gap-bar { position: absolute; top: -2px; right: 0; height: 6px; background: #E6B566; border-radius: 3px; transition: width 0.25s ease; }
+  .dot { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: 50%; transform: translate(-50%, -50%); z-index: 2; }
+  .dot-moving { background: #B45635; transition: left 0.25s ease; }
+  .dot-target { left: 100%; background: #1E1E1E; }
+  .pos-readout { margin-top: 8px; text-align: center; font: 13px ui-monospace, monospace; color: #6B6963; }
+</style>
 
+<div class="card">
+  <div class="top-bar">
+    <div class="distance-box">
+      Distance remaining: <strong id="distFraction">1</strong>
+    </div>
+    <div class="buttons">
+      <button id="backBtn" class="secondary" disabled>← Move backward</button>
+      <button id="fwdBtn">Move forward →</button>
+    </div>
+  </div>
 
+  <div class="line-wrap">
+    <div class="number-line">
+      <div class="tick" style="left: 0%;"></div>
+      <div class="tick-label" style="left: 0%;">0</div>
+
+      <div class="tick" style="left: 50%;"></div>
+      <div class="tick-label" style="left: 50%;">1/2</div>
+
+      <div class="tick" style="left: 100%;"></div>
+      <div class="tick-label" style="left: 100%;">1</div>
+
+      <div class="gap-bar" id="gapBar"></div>
+      <div class="dot dot-moving" id="movingDot"></div>
+      <div class="dot dot-target"></div>
+    </div>
+  </div>
+
+  <div class="pos-readout" id="posReadout">Position: 0</div>
+</div>
+
+<script>
+  const distFraction = document.querySelector("#distFraction");
+  const posReadout = document.querySelector("#posReadout");
+  const movingDot = document.querySelector("#movingDot");
+  const gapBar = document.querySelector("#gapBar");
+  const fwdBtn = document.querySelector("#fwdBtn");
+  const backBtn = document.querySelector("#backBtn");
+
+  let step = 0;
+
+  function render() {
+    const denom = Math.pow(2, step);
+    const posPct = (1 - 1 / denom) * 100;
+    const gapPct = (1 / denom) * 100;
+
+    movingDot.style.left = posPct + "%";
+    gapBar.style.width = gapPct + "%";
+
+    if (step === 0) {
+      distFraction.textContent = "1";
+      posReadout.textContent = "Position: 0 (Step 0)";
+    } else {
+      distFraction.textContent = `1/${denom.toLocaleString()}`;
+      posReadout.textContent = `Position: ${(denom - 1).toLocaleString()}/${denom.toLocaleString()} (Step ${step})`;
+    }
+
+    backBtn.disabled = step === 0;
+    fwdBtn.disabled = step >= 30;
+  }
+
+  fwdBtn.addEventListener("click", () => {
+    if (step < 30) {
+      step++;
+      render();
+    }
+  });
+
+  backBtn.addEventListener("click", () => {
+    if (step > 0) {
+      step--;
+      render();
+    }
+  });
+
+  render();
+</script>
+```
 
 
 
