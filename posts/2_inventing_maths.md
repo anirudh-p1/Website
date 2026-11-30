@@ -1,5 +1,5 @@
-What does it feel like to invent maths?
-
+So, What would it feel like to invent maths?
+From 3B1B's 'What does it feel like to invent math?'
 
 You spot a pattern, push it a little too far, and get an answer that cannot be
 right. Now you have a choice: throw the pattern away, or ask which rule you
