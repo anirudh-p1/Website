@@ -417,11 +417,127 @@ After thinking for some time, you realise that what makes one special, is that y
 </script>
 ```
 
+Retrospectively, this might seem like a clear way to solidify what you mean by approach, but as a first time endeavour, this is actually very clever. 
 
+You take out your pen, and write down what it means for an infinite sum to equal some number, \(X\).
 
+```
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+  .title { font-size: 16px; font-weight: 600; margin-bottom: 4px; color: #1E1E1E; }
+  .sub { font-size: 13px; color: #6B6963; margin-bottom: 14px; }
+  .slots { min-height: 150px; border: 1.5px dashed #D9D6CE; border-radius: 6px; padding: 10px; background: #FDFCFB; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .slots.solved { border-style: solid; border-color: #2E7D32; background: #F2F8F2; }
+  .pool { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .chip { text-align: left; border: 1px solid #D9D6CE; border-radius: 5px; background: #FAF9F6; color: #1E1E1E; padding: 10px 14px; font: inherit; font-size: 14px; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; gap: 10px; }
+  .chip:hover { border-color: #B45635; background: #FDF6F3; }
+  .chip.placed { background: #FFFFFF; border-color: #B45635; }
+  .slots.solved .chip.placed { border-color: #2E7D32; }
+  .step-num { font: bold 12px ui-monospace, monospace; color: #B45635; min-width: 22px; }
+  .slots.solved .step-num { color: #2E7D32; }
+  .actions { display: flex; align-items: center; gap: 10px; }
+  button.primary { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 16px; font: inherit; font-weight: 500; cursor: pointer; }
+  button.primary:hover:not(:disabled) { background: #9A4629; }
+  button.primary:disabled { opacity: 0.45; cursor: default; }
+  button.secondary { border: 1px solid #D9D6CE; border-radius: 5px; background: #FAF9F6; color: #1E1E1E; padding: 8px 14px; font: inherit; cursor: pointer; }
+  button.secondary:hover { background: #F1EFE9; }
+  .status { font-size: 14px; color: #4A4843; margin-left: 4px; }
+</style>
 
+<div class="card">
+  <div class="title">Assemble the definition: When does an infinite sum equal X?</div>
+  <div class="sub">Click the statements below in the right logical order (click a placed line to remove it).</div>
 
+  <div class="slots" id="slots"></div>
+  <div class="pool" id="pool"></div>
 
+  <div class="actions">
+    <button id="checkBtn" class="primary" disabled>Check order</button>
+    <button id="resetBtn" class="secondary">Reset</button>
+    <span class="status" id="status"></span>
+  </div>
+</div>
+
+<script>
+  const statements = [
+    { id: 1, text: "Generate a list of numbers by cutting off your sum at finite points." },
+    { id: 2, text: "Pick any desired target distance around X, no matter how small." },
+    { id: 3, text: "Go far enough down your list of finite sums." },
+    { id: 4, text: "From that point onward, every number falls within that tiny distance of X." }
+  ];
+
+  // Scrambled initial display order
+  const initialOrder =;
+
+  const slotsEl = document.querySelector("#slots");
+  const poolEl = document.querySelector("#pool");
+  const checkBtn = document.querySelector("#checkBtn");
+  const resetBtn = document.querySelector("#resetBtn");
+  const statusEl = document.querySelector("#status");
+
+  let placedIds = [];
+
+  function render() {
+    slotsEl.classList.remove("solved");
+    slotsEl.innerHTML = "";
+    poolEl.innerHTML = "";
+
+    // Render placed statements
+    placedIds.forEach((id, index) => {
+      const item = statements.find(s => s.id === id);
+      const btn = document.createElement("button");
+      btn.className = "chip placed";
+      btn.innerHTML = `<span class="step-num">${index + 1}.</span><span>${item.text}</span>`;
+      btn.addEventListener("click", () => {
+        placedIds = placedIds.filter(x => x !== id);
+        statusEl.textContent = "";
+        render();
+      });
+      slotsEl.appendChild(btn);
+    });
+
+    // Render remaining pool statements
+    initialOrder.forEach(id => {
+      if (!placedIds.includes(id)) {
+        const item = statements.find(s => s.id === id);
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.innerHTML = `<span class="step-num">+</span><span>${item.text}</span>`;
+        btn.addEventListener("click", () => {
+          placedIds.push(id);
+          statusEl.textContent = "";
+          render();
+        });
+        poolEl.appendChild(btn);
+      }
+    });
+
+    checkBtn.disabled = placedIds.length !== statements.length;
+  }
+
+  checkBtn.addEventListener("click", () => {
+    const isCorrect = placedIds.every((id, idx) => id === idx + 1);
+    if (isCorrect) {
+      slotsEl.classList.add("solved");
+      statusEl.textContent = "Spot on! That is the exact definition of convergence.";
+    } else {
+      statusEl.textContent = "Not quite in order—try rearranging the steps!";
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    placedIds = [];
+    statusEl.textContent = "";
+    render();
+  });
+
+  render();
+</script>
+```
+
+In doing this, you just invented some maths, but it never felt like you were pulling things out of thin air. You were just trying to justify what it was the universe gave you in the first place. 
 
 
 
