@@ -44,19 +44,19 @@ One day, you are pondering the nature of distances between two objects, and you 
   .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
   .controls { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
   input[type="range"] { flex: 1; accent-color: #B45635; cursor: pointer; }
-  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 16px; font: inherit; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
+  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 16px; font: inherit; cursor: pointer; font-weight: 500; }
   button:hover { background: #9A4629; }
   .viewport { position: relative; height: 110px; border: 1px solid #D9D6CE; border-radius: 6px; background: #FDFCFB; overflow: hidden; }
-  .grid { position: absolute; inset: 0; background-image: linear-gradient(to right, #EAE7E0 1px, transparent 1px); background-size: 40px 100%; transition: background-size 0.2s ease; }
-  .line { position: absolute; top: 50%; height: 2px; background: #E6B566; transform: translateY(-50%); }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(to right, #EAE7E0 1px, transparent 1px); background-size: 40px 100%; }
+  .line { position: absolute; top: 50%; left: 18%; height: 2px; background: #E6B566; transform: translateY(-50%); }
   .dot { position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; transform: translate(-50%, -50%); }
-  .dot-fixed { left: 20%; background: #1E1E1E; }
+  .dot-fixed { left: 18%; background: #1E1E1E; }
   .dot-moving { background: #B45635; }
 </style>
 
 <div class="card">
   <div class="controls">
-    <input id="slider" type="range" min="0" max="100" value="25">
+    <input id="slider" type="range" min="0" max="100" value="0">
     <button id="magnify">Magnify</button>
   </div>
   <div class="viewport">
@@ -74,44 +74,44 @@ One day, you are pondering the nature of distances between two objects, and you 
   const line = document.querySelector("#line");
   const grid = document.querySelector("#grid");
 
-  let scale = 65; // Current visual width (%) at slider = 0
-  let gridScale = 40;
+  let gridSize = 40;
 
-  function getVisualSpan() {
-    // Slider goes 0 -> 100; shrinks gap smoothly down to 4% of current view (never touching)
-    const t = Number(slider.value) / 100;
-    return scale * Math.pow(0.05, t);
-  }
+  function draw() {
+    // Slider 0 = 72% gap, Slider 100 = 3.5% gap (just barely not touching)
+    const progress = Number(slider.value) / 100;
+    const gap = 72 - progress * 68.5;
 
-  function update() {
-    const startPct = 20;
-    const spanPct = getVisualSpan();
-    const endPct = startPct + spanPct;
-
-    dotB.style.left = endPct + "%";
-    line.style.left = startPct + "%";
-    line.style.width = spanPct + "%";
+    dotB.style.left = (18 + gap) + "%";
+    line.style.width = gap + "%";
   }
 
   magnify.addEventListener("click", () => {
-    const currentSpan = getVisualSpan();
-    // Zoom in so the current gap stretches back out across the viewport
-    const zoomFactor = Math.min(4, 65 / currentSpan);
-    scale = currentSpan * zoomFactor;
+    // Smoothly animate slider back to 0 to create a true zoom-in feel
+    dotB.style.transition = "left 0.3s ease";
+    line.style.transition = "width 0.3s ease";
+    grid.style.transition = "background-size 0.3s ease";
+
     slider.value = 0;
+    gridSize = gridSize === 40 ? 64 : 40;
+    grid.style.backgroundSize = `${gridSize}px 100%`;
+    draw();
 
-    gridScale = ((gridScale * zoomFactor - 20) % 60) + 20;
-    grid.style.backgroundSize = `${gridScale}px 100%`;
-
-    update();
+    // Turn off CSS transition right after zoom so dragging stays instant
+    setTimeout(() => {
+      dotB.style.transition = "none";
+      line.style.transition = "none";
+    }, 310);
   });
 
-  slider.addEventListener("input", update);
+  slider.addEventListener("input", draw);
 
-  update();
+  draw();
 </script>
 ```
 
+As fond as maths as you are, you want to capture this paradoxical feeling with numbers.
+
+You start by placing to objects on a number line. The first at \(0\), and next at \(1\).
 
 
 
