@@ -2,7 +2,7 @@ So, What would it feel like to invent maths?
 From 3B1B's 'What does it feel like to invent math?'
 
 You are experimenting with numbers. Whilst toying with them in your mind, you stop and ponder 
-the following: Take all the powers of two, and add then together. What does this give you?
+the following: Take all the powers of two up to infinity, and add them together. What does this give you?
 
 \[
 1 + 2 + 4 + 8 + \dots + 2^n + \dots
@@ -14,16 +14,33 @@ Maybe you'd say I was utterly wrong, or maybe you'd feel intrigued as to how I g
 Either way, both opinions reflect the spirit of mathematics as a subject torn by the conflicting yet not so
 dissimilar ideas of rigour and abstraction.
 
+After all, what better way to understand what it feels like to invent maths than to try it ourselves? 
+
+
+## 1. Infinite sums that add up
+
+Imagine yourself as a mathematician discovering the idea that the sum of a half, plus a fourth, plus an eighth on and on until infinity equals one.
+
+\[
+\frac12+\frac14+\frac18+\cdots+\frac{1}{2^n}+\cdots=1
+\]
+
+And imagine you need to define what it means to add infinitely many things for your friends to take you seriously. 
+
+What does it mean to add infinitely many things? What are infinitely many things?
+
+Now, think about what you might be feeling, what would that feel like for you?
 
 
 
 
-## 1. A pattern that seems to add up
+
+
 
 Start somewhere comfortable:
 
 \[
-1+\frac12+\frac14+\frac18+\cdots=2.
+\frac12+\frac14+\frac18+\cdots+\frac12^{n}+\cdots=1
 \]
 
 The partial sums are
