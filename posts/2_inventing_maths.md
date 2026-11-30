@@ -4,7 +4,9 @@ From 3B1B's 'What does it feel like to invent math?'
 You are experimenting with numbers. Whilst toying with them in your mind, you stop and ponder 
 the following: Take all the powers of two, and add then together. What does this give you?
 
-\[1 + 2 + 4 + 8 + \dots + 2^n + \dots]\
+\[
+1 + 2 + 4 + 8 + \dots + 2^n + \dots
+]\
 
 Well, if I told you the answer was \(-1\), what would you think? 
 
