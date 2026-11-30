@@ -230,7 +230,7 @@ Now, you move the first object towards the second, such that with each step, the
 You keep track of the numbers this object touches in its march.
 
 \[
-\frac{1}{2}, \; \frac{1}{2} + \frac{1}{4} = \frac{3}{4}, \; \frac{1}{2} + \frac{1}{4} + \frac{1}{8} = \frac{7}{8}, \; ...
+\frac{1}{2}, \qquad \frac{1}{2} + \frac{1}{4} = \frac{3}{4}, \qquad \frac{1}{2} + \frac{1}{4} + \frac{1}{8} = \frac{7}{8}, \qquad \ldots
 \]
 
 You notice each number is written as a slightly longer sum, with one more power of two in it. As such, you are tempted to say if they approach anything, it should be the sum that contains the reciprocal of every power of two.
@@ -242,7 +242,7 @@ You notice each number is written as a slightly longer sum, with one more power 
 
 On the other hand, you can see geometrically that these numbers approach one. 
 
-So we want to say one, and some kind of infinite sum are the same thing.
+So you want to say one, and some kind of infinite sum are the same thing.
 
 \[
 1 = \sum_{n=1}^{\infty} \frac{1}{2^n}
@@ -250,9 +250,280 @@ So we want to say one, and some kind of infinite sum are the same thing.
 
 But how do you add infinitely many things? Clearly no human, computer or physical thing could ever perform this task.
 
-But if you approach maths with a sense of audacity, you stand strong against any ridicule, and try to make sense of this thing you've written down, because you feel you discovered it.
+But if you approach maths with a sense of fearlessness, you stand strong against any ridicule, and try to make sense of this thing you've written down, because it is your creation.
 
 So, how exactly do you, a mathematician, go about defining infinite sums?
+
+You know that making useful definitions is more about analysing your old thoughts, than it is making new thoughts, so you return to where you began.
+
+At no point did you actually do infinitely many operations. You wrote down a list of numbers, and each came from a perfectly reasonable finite sum.
+
+\[
+\begin{aligned}
+0.5 &= \frac{1}{2} \\[6pt]
+0.75 &= \frac{1}{2} + \frac{1}{4} \\[6pt]
+0.875 &= \frac{1}{2} + \frac{1}{4} + \frac{1}{8} \\[6pt]
+0.9375 &= \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \frac{1}{16} \\[6pt]
+&\;\;\vdots
+\end{aligned}
+\]
+
+You noticed the numbers in this list 'approach' one, but what does it mean to approach?
+
+It's not just the distance between each number and one gets smaller, because the distance between the number and two also gets smaller. So what makes this have some special property?
+
+After thinking for some time, you realise that what makes one special, is that your numbers can get arbitrarily close to one. What this means is no matter how small your desired distance, if you go down your list long enough, the numbers will eventually fall within that tiny distance of one.
+
+```html interactive
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+  .header-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .info { font: 14px ui-monospace, monospace; color: #4A4843; }
+  .info strong { color: #B45635; }
+  .controls { display: flex; gap: 8px; }
+  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
+  button:hover:not(:disabled) { background: #9A4629; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button.secondary { background: #FAF9F6; color: #1E1E1E; border-color: #D9D6CE; }
+  button.secondary:hover:not(:disabled) { background: #F1EFE9; }
+  .canvas-wrap { position: relative; border: 1px solid #D9D6CE; border-radius: 6px; background: #FDFCFB; overflow: hidden; cursor: crosshair; touch-action: manipulation; }
+  canvas { display: block; width: 100%; height: 150px; }
+  .nearby-box { margin-top: 12px; padding: 10px 14px; border-radius: 5px; background: #FAF9F6; border-left: 3px solid #B45635; font: 13px ui-monospace, monospace; color: #4A4843; min-height: 40px; }
+</style>
+
+<div class="card">
+  <div class="header-bar">
+    <div class="info">
+      Focus: <strong id="centerReadout">None (click the line)</strong> &nbsp;|&nbsp; Zoom: <strong id="zoomReadout">1x</strong>
+    </div>
+    <div class="controls">
+      <button id="zoomMoreBtn" disabled>Zoom in closer</button>
+      <button id="resetBtn" class="secondary">Reset view</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap" id="wrap">
+    <canvas id="lineCanvas"></canvas>
+  </div>
+
+  <div class="nearby-box" id="nearbyBox">
+    Click or tap any point on the number line to drop a magnifier and see which numbers from your list live near it.
+  </div>
+</div>
+
+<script>
+  const canvas = document.querySelector("#lineCanvas");
+  const ctx = canvas.getContext("2d");
+  const centerReadout = document.querySelector("#centerReadout");
+  const zoomReadout = document.querySelector("#zoomReadout");
+  const zoomMoreBtn = document.querySelector("#zoomMoreBtn");
+  const resetBtn = document.querySelector("#resetBtn");
+  const nearbyBox = document.querySelector("#nearbyBox");
+
+  // Precompute first 30 terms of 1 - 1/2^n
+  const listNumbers = [];
+  for (let n = 1; n <= 30; n++) {
+    listNumbers.push({ n, val: 1 - Math.pow(2, -n) });
+  }
+
+  let viewMin = -0.1;
+  let viewMax = 2.1;
+  let focusPoint = null;
+  let zoomStep = 0;
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function valToX(v, width) {
+    return ((v - viewMin) / (viewMax - viewMin)) * width;
+  }
+
+  function xToVal(x, width) {
+    return viewMin + (x / width) * (viewMax - viewMin);
+  }
+
+  function formatNum(num) {
+    if (Math.abs(num - Math.round(num)) < 1e-12) return Math.round(num).toString();
+    const span = viewMax - viewMin;
+    const decimals = Math.min(8, Math.max(2, Math.ceil(-Math.log10(span)) + 2));
+    return Number(num.toFixed(decimals)).toString();
+  }
+
+  function draw() {
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    const axisY = 85;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Draw subtle grid ticks
+    const span = viewMax - viewMin;
+    const rawStep = span / 6;
+    const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const niceStep = rawStep / mag < 2 ? mag : (rawStep / mag < 5 ? 2 * mag : 5 * mag);
+    const firstTick = Math.ceil(viewMin / niceStep) * niceStep;
+
+    ctx.strokeStyle = "#E5E2DC";
+    ctx.fillStyle = "#6B6963";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.textAlign = "center";
+
+    for (let t = firstTick; t <= viewMax; t += niceStep) {
+      const x = valToX(t, w);
+      ctx.beginPath();
+      ctx.moveTo(x, axisY - 8);
+      ctx.lineTo(x, axisY + 8);
+      ctx.stroke();
+      ctx.fillText(formatNum(t), x, axisY + 24);
+    }
+
+    // Highlight 1 and 2 reference markers if in view
+    [0, 1, 2].forEach(anchor => {
+      if (anchor >= viewMin && anchor <= viewMax) {
+        const x = valToX(anchor, w);
+        ctx.strokeStyle = "#1E1E1E";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, axisY - 12);
+        ctx.lineTo(x, axisY + 12);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+    });
+
+    // Main horizontal number line
+    ctx.strokeStyle = "#8E8A80";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, axisY);
+    ctx.lineTo(w, axisY);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+
+    // Draw focus zone if user clicked
+    if (focusPoint !== null) {
+      const fx = valToX(focusPoint, w);
+      const lensRadiusPx = 65;
+
+      ctx.fillStyle = "rgba(230, 181, 102, 0.25)";
+      ctx.fillRect(fx - lensRadiusPx, 18, lensRadiusPx * 2, h - 36);
+
+      ctx.strokeStyle = "#B45635";
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(fx, 18);
+      ctx.lineTo(fx, h - 18);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#B45635";
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillText(`Focus: ${formatNum(focusPoint)}`, fx, 14);
+    }
+
+    // Draw numbers from the list (1 - 1/2^n)
+    const visibleItems = [];
+    listNumbers.forEach(item => {
+      if (item.val >= viewMin && item.val <= viewMax) {
+        const x = valToX(item.val, w);
+        ctx.fillStyle = "#B45635";
+        ctx.beginPath();
+        ctx.arc(x, axisY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+
+        visibleItems.push(item);
+      }
+    });
+
+    // Update nearby readout
+    if (focusPoint !== null) {
+      const tolerance = span * (65 / w); // matches the gold lens width
+      const insideLens = listNumbers.filter(item => Math.abs(item.val - focusPoint) <= tolerance);
+
+      if (insideLens.length > 0) {
+        const preview = insideLens.slice(0, 5).map(i => `${i.val} (step ${i.n})`).join(", ");
+        const extra = insideLens.length > 5 ? ` ... +${insideLens.length - 5} more` : "";
+        nearbyBox.innerHTML = `<strong>Inside magnified lens (${insideLens.length} found):</strong> ${preview}${extra}`;
+      } else {
+        nearbyBox.innerHTML = `<strong>Inside magnified lens (0 found):</strong> Completely empty! None of the numbers in your list get this close to ${formatNum(focusPoint)}.`;
+      }
+    }
+  }
+
+  function zoomTo(targetVal) {
+    focusPoint = targetVal;
+    zoomStep++;
+    const currentSpan = viewMax - viewMin;
+    const newSpan = Math.max(1e-7, currentSpan * 0.25);
+
+    viewMin = focusPoint - newSpan / 2;
+    viewMax = focusPoint + newSpan / 2;
+
+    centerReadout.textContent = formatNum(focusPoint);
+    zoomReadout.textContent = `${Math.pow(4, zoomStep).toLocaleString()}x`;
+    zoomMoreBtn.disabled = zoomStep >= 10;
+    draw();
+  }
+
+  canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const clickedVal = xToVal(clickX, rect.width);
+
+    // Snap gently to 1, 2, or 0.75 if clicked very close to make exploration smooth
+    const snapThreshold = (viewMax - viewMin) * 0.035;
+    let chosen = clickedVal;
+    [0.5, 0.75, 0.875, 1, 2].forEach(landmark => {
+      if (Math.abs(clickedVal - landmark) < snapThreshold) {
+        chosen = landmark;
+      }
+    });
+
+    zoomTo(chosen);
+  });
+
+  zoomMoreBtn.addEventListener("click", () => {
+    if (focusPoint !== null && zoomStep < 10) {
+      zoomTo(focusPoint);
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    viewMin = -0.1;
+    viewMax = 2.1;
+    focusPoint = null;
+    zoomStep = 0;
+    centerReadout.textContent = "None (click the line)";
+    zoomReadout.textContent = "1x";
+    zoomMoreBtn.disabled = true;
+    nearbyBox.textContent = "Click or tap any point on the number line to drop a magnifier and see which numbers from your list live near it.";
+    draw();
+  });
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+</script>
+```
+
+
+
+
+
+
 
 
 
