@@ -1,6 +1,12 @@
 So, What would it feel like to invent maths?
 From 3B1B's 'What does it feel like to invent math?'
 
+You are experimenting with numbers, toying with them to explore the endless connections they hold, 
+and then stop to ponder the following: Take all the powers of two, and add then together. What does this give you?
+
+
+
+
 You spot a pattern, push it a little too far, and get an answer that cannot be
 right. Now you have a choice: throw the pattern away, or ask which rule you
 quietly assumed. This is a small mathematical sandbox inspired by
