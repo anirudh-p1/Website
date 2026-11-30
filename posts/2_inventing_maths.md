@@ -421,7 +421,7 @@ Retrospectively, this might seem like a clear way to solidify what you mean by a
 
 You take out your pen, and write down what it means for an infinite sum to equal some number, \(X\).
 
-```
+```html interactive
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
