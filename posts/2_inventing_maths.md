@@ -6,7 +6,7 @@ the following: Take all the powers of two, and add then together. What does this
 
 \[
 1 + 2 + 4 + 8 + \dots + 2^n + \dots
-]\
+\]
 
 Well, if I told you the answer was \(-1\), what would you think? 
 
