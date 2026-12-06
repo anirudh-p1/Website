@@ -1,7 +1,7 @@
 Dürer's Problem
 An interactive simulation
 
-Take a cardboard box, and cut along its edges until can you lay the whole thing flat on the ground in one connected piece. 
+Take a cardboard box, and cut along its edges until you can lay the whole thing flat on the ground in one connected piece. 
 
 For a cube, there are eleven ways to do this. In 1525, Renaissance artist Albrecht Dürer drew flat 'nets' for all kinds of different 3D shapes, showing how they could be folded up into solid shapes.
 
