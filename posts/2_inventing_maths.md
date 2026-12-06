@@ -701,10 +701,31 @@ This doesn't even seem reasonable.
 
 On the one hand, rigour would dictate that you ignore these, as the list of sums that you generate by cutting of the numbers at finite points doesn't approach anything. 
 
-But you are a curious mathematician, not a robot, so you don't let the fact that something is not sensible stop you. Till 7:37
+But you are a curious mathematician, not a robot, so you don't let the fact that something is not sensible stop you. 
 
+\[
+1 + 2 + 4 + 8 + \cdots + 2^{n} + \cdots = -1
+\]
 
+First, notice what happens when you cut of the sum at finite points.
 
+\[
+\begin{aligned}
+1 = 1 \\[8pt]
+3 = 1 + 2 \\[8pt]
+7 = 1 + 2 + 2^{2} \\[8pt]
+15 = 1 + 2 + 2^{2} + 2^{3} \\[8pt]
+31 = 1 + 2 + 2^{2} + 2^{3} + 2^{4} 
+\end{aligned}
+\]
+
+They are all 1 less than a power of 2!
+
+In general, when you add up the first \(n\) powers of \(2\), you get
+
+\[
+1 + 2 + 4 + \cdots + 2^{n} = 2^{n+1} - 1
+\]
 
 
 
