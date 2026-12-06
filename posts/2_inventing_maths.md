@@ -981,5 +981,15 @@ The idea of distance, is a function, that takes in two numbers, and outputs a nu
 </script>
 ```
 
+But, you can define this as different things.
+
+You could come up with a completely random idea of distance, but if you want to come up with a new distance function the way you use a normal distance function, it should share some of the same properties.
+
+For example, the distance between two numbers shouldn't change if you shift them both by the same amount. So zero and four should be the same distance away as one and five, even if that same distance is something other than four as we are used to.
+
+\[
+dist(A,B) = dist(A + x, B + x) \text{for all} \; x
+\]
+
 
 
