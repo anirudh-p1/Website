@@ -1546,7 +1546,6 @@ If you have the idea that the only thing which should matter in determining the 
 
   render();
 </script>
-
 ```
 
 ```html interactive
@@ -1626,7 +1625,7 @@ If you have the idea that the only thing which should matter in determining the 
         "In the exact same subroom as 1 and 3"
       ],
       correct: 1,
-      explanation: "Multiplying any number by <span class='math-inline'>2</span> steps it one level <em>deeper</em> into a smaller room. Since <span class='math-inline'>2 &times; (1/2) = 1</span> (which is in the outermost integer room), <span class='math-inline'>1/2</span> must sit one tier <em>outside</em> all integers &mdash; at a distance of <span class='math-inline'>2</span> from <span class='math-inline'>0</span>!"
+      explanation: "Multiplying any number by <span class='math-inline'>2</span> steps it one level <em>deeper</em> into a smaller room. Since <span class='math-inline'>2 &times; (1/2) = 1</span> (which is in the outermost integer room), <span class='math-inline'>1/2</span> must sit one tier <em>outside</em> all integers, at a distance of <span class='math-inline'>2</span> from <span class='math-inline'>0</span>!"
     },
     {
       q: "Suppose <span class='math-inline'>a</span> and <span class='math-inline'>b</span> share a Subroom (<span class='math-inline'>dist = 1/4</span>), and <span class='math-inline'>b</span> and <span class='math-inline'>c</span> share a Sub-subroom (<span class='math-inline'>dist = 1/8</span>). What is <span class='math-inline'>dist(a, c)</span>?",
@@ -1636,7 +1635,7 @@ If you have the idea that the only thing which should matter in determining the 
         "Exactly 1/8 (the smaller of the two distances)"
       ],
       correct: 1,
-      explanation: "Rooms are strictly nested: every Sub-subroom sits completely inside a Subroom. Because <span class='math-inline'>b</span> and <span class='math-inline'>c</span> share a Sub-subroom, they automatically share the Subroom containing <span class='math-inline'>a</span> &mdash; meaning <span class='math-inline'>dist(a, c) &le; max(dist(a, b), dist(b, c))</span>, an even stronger version of the triangle inequality!"
+      explanation: "Rooms are strictly nested, which means that every Sub-subroom sits completely inside a Subroom. Because <span class='math-inline'>b</span> and <span class='math-inline'>c</span> share a Sub-subroom, they automatically share the Subroom containing <span class='math-inline'>a</span> meaning <span class='math-inline'>dist(a, c) &le; max(dist(a, b), dist(b, c))</span>, an even stronger version of the triangle inequality!"
     }
   ];
 
@@ -1725,7 +1724,7 @@ If you have the idea that the only thing which should matter in determining the 
       });
       questionText.textContent = "You've uncovered the core structure of the 2-adic numbers!";
       optionsBox.innerHTML = "";
-      feedbackBox.innerHTML = "Because rooms are strictly nested, any two rooms either don't overlap at all or one sits completely inside the other &mdash; which guarantees the triangle inequality always holds, and lets fractions like <span class='math-inline'>1/3</span> live right alongside the integers.";
+      feedbackBox.innerHTML = "Because rooms are strictly nested, any two rooms either don't overlap at all or one sits completely inside the other, which guarantees the triangle inequality always holds, and lets fractions like <span class='math-inline'>1/3</span> live right alongside the integers.";
       feedbackBox.classList.add("visible");
       nextBtn.style.display = "none";
       restartBtn.style.display = "inline-block";
