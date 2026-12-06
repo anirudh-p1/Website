@@ -1173,126 +1173,44 @@ For example, one should be as far away from three as two is from zero. Likewise,
   body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
   .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
 
-  .controls-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .pair-pills { display: flex; gap: 6px; }
-  .pill { border: 1px solid #D9D6CE; border-radius: 5px; background: #FAF9F6; color: #1E1E1E; padding: 7px 12px; font: 13px ui-monospace, monospace; cursor: pointer; transition: all 0.15s ease; }
-  .pill:hover { background: #F1EFE9; }
-  .pill.active { background: #1E1E1E; border-color: #1E1E1E; color: #FFFFFF; font-weight: 600; }
+  .top-bar { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+  button.play-btn { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: #FFFFFF; padding: 7px 16px; font: 14px system-ui, sans-serif; font-weight: 600; cursor: pointer; transition: background 0.15s ease; min-width: 82px; }
+  button.play-btn:hover { background: #9A4629; }
 
-  .playback-controls { display: flex; align-items: center; gap: 8px; }
-  button.action-btn { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: #FFFFFF; padding: 7px 14px; font: 13.5px system-ui, sans-serif; font-weight: 600; cursor: pointer; transition: background 0.15s ease; min-width: 76px; }
-  button.action-btn:hover { background: #9A4629; }
-  button.secondary-btn { border: 1px solid #D9D6CE; border-radius: 5px; background: #FAF9F6; color: #1E1E1E; padding: 7px 12px; font: 13.5px system-ui, sans-serif; font-weight: 500; cursor: pointer; transition: background 0.15s ease; }
-  button.secondary-btn:hover { background: #F1EFE9; }
+  .stage { background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 14px; }
+  .grid-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .grid-rooms { grid-template-columns: 1fr; } }
 
-  .slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 10px 14px; background: #FAF9F6; border: 1px solid #EAE7E0; border-radius: 6px; }
-  .shift-label { font: 13.5px ui-monospace, monospace; color: #4A4843; white-space: nowrap; }
-  .shift-label strong { color: #B45635; font-size: 15px; }
-  input[type="range"] { flex: 1; accent-color: #B45635; cursor: pointer; }
-
-  .stage { background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 14px; margin-bottom: 14px; }
-
-  .grid-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 540px) { .grid-rooms { grid-template-columns: 1fr; } }
-
-  .room { border: 1.5px solid #C9C4BA; border-radius: 6px; padding: 10px; background: #FAF9F6; transition: all 0.2s ease; }
-  .room.shared-room { border-color: #E6B566; background: #FDF8EE; }
-  .room-title { font: 11.5px ui-monospace, monospace; color: #6B6963; margin-bottom: 8px; display: flex; justify-content: space-between; }
-
+  .room { border: 1.5px solid #C9C4BA; border-radius: 6px; padding: 12px; background: #FAF9F6; }
   .subroom-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .subroom { border: 1.5px solid #B8B0A4; border-radius: 5px; padding: 8px; background: #F2EFE8; transition: all 0.2s ease; }
+  .subroom { border: 1.5px solid #B8B0A4; border-radius: 5px; padding: 10px 8px; background: #F2EFE8; transition: all 0.25s ease; }
   .subroom.shared-sub { border-color: #B45635; background: #FBF0D9; box-shadow: 0 0 0 1px #B45635; }
-  .subroom-title { font: 11px ui-monospace, monospace; color: #6B6963; margin-bottom: 6px; }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 5px; border: 1px solid #D9D6CE; background: #FFFFFF; font: 13px ui-monospace, monospace; font-weight: 600; color: #4A4843; transition: all 0.2s ease; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 5px; border: 1px solid #D9D6CE; background: #FFFFFF; font: 13.5px ui-monospace, monospace; font-weight: 600; color: #4A4843; transition: all 0.25s ease; }
   .chip.active-a { background: #1E1E1E; border-color: #1E1E1E; color: #FFFFFF; transform: scale(1.08); }
   .chip.active-b { background: #B45635; border-color: #B45635; color: #FFFFFF; transform: scale(1.08); }
-
-  .readout-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 14px; background: #FAF9F6; border: 1px solid #EAE7E0; border-radius: 6px; font: 13.5px ui-monospace, monospace; }
-  .readout-pair strong.a { color: #1E1E1E; }
-  .readout-pair strong.b { color: #B45635; }
-  .readout-depth { color: #4A4843; }
-  .readout-depth strong { color: #B45635; }
 </style>
 
 <div class="card">
-  <div class="controls-top">
-    <div class="pair-pills" id="pairPills">
-      <button class="pill" data-gap="2">Base: (0, 2)</button>
-      <button class="pill active" data-gap="4">Base: (0, 4)</button>
-    </div>
-
-    <div class="playback-controls">
-      <button class="action-btn" id="playBtn">Play</button>
-      <button class="secondary-btn" id="stepBtn">Shift +1</button>
-    </div>
+  <div class="top-bar">
+    <button class="play-btn" id="playBtn">Play</button>
   </div>
-
-  <div class="slider-row">
-    <span class="shift-label">Shift: <strong id="shiftVal">+0</strong></span>
-    <input id="shiftSlider" type="range" min="0" max="7" value="0">
-  </div>
-
   <div class="stage" id="stage"></div>
-
-  <div class="readout-bar">
-    <div class="readout-pair">
-      Pair: <strong class="a" id="numA">0</strong> &amp; <strong class="b" id="numB">4</strong>
-    </div>
-    <div class="readout-depth" id="depthReadout">
-      Tightest shared container: <strong>Subroom (mod 4)</strong>
-    </div>
-  </div>
 </div>
 
 <script>
   const stage = document.querySelector("#stage");
-  const shiftSlider = document.querySelector("#shiftSlider");
-  const shiftVal = document.querySelector("#shiftVal");
-  const numAEl = document.querySelector("#numA");
-  const numBEl = document.querySelector("#numB");
-  const depthReadout = document.querySelector("#depthReadout");
-  const pills = document.querySelectorAll(".pill");
   const playBtn = document.querySelector("#playBtn");
-  const stepBtn = document.querySelector("#stepBtn");
 
-  let gap = 4;
+  const NUMBERS = Array.from({ length: 12 }, (_, i) => i);
+  const GAP = 4;
   let shift = 0;
   let timer = null;
 
-  const NUMBERS = Array.from({ length: 12 }, (_, i) => i);
-
-  function stopPlayback() {
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-      playBtn.textContent = "Play";
-    }
-  }
-
-  function startPlayback() {
-    if (timer) return;
-    playBtn.textContent = "Pause";
-    timer = setInterval(() => {
-      shift = (shift + 1) % 8;
-      shiftSlider.value = shift;
-      render();
-    }, 1100);
-  }
-
   function render() {
     const a = shift;
-    const b = shift + gap;
-
-    shiftVal.textContent = `+${shift}`;
-    numAEl.textContent = a;
-    numBEl.textContent = b;
-
-    const sameMod4 = (a % 4) === (b % 4);
-    depthReadout.innerHTML = sameMod4
-      ? "Tightest shared container: <strong>Subroom (mod 4)</strong>"
-      : "Tightest shared container: <strong>Room (mod 2)</strong>";
+    const b = shift + GAP;
 
     stage.innerHTML = "";
     const grid = document.createElement("div");
@@ -1302,16 +1220,6 @@ For example, one should be as far away from three as two is from zero. Likewise,
       const room = document.createElement("div");
       room.className = "room";
 
-      const bothInRoom = (a % 2) === rem2 && (b % 2) === rem2;
-      if (bothInRoom && !sameMod4) {
-        room.classList.add("shared-room");
-      }
-
-      const rTitle = document.createElement("div");
-      rTitle.className = "room-title";
-      rTitle.innerHTML = `<span>${rem2 === 0 ? "Even Room" : "Odd Room"}</span><span>mod 2 = ${rem2}</span>`;
-      room.appendChild(rTitle);
-
       const subPair = document.createElement("div");
       subPair.className = "subroom-pair";
 
@@ -1319,16 +1227,9 @@ For example, one should be as far away from three as two is from zero. Likewise,
         const sub = document.createElement("div");
         sub.className = "subroom";
 
-        const containsA = (a % 4) === rem4;
-        const containsB = (b % 4) === rem4;
-        if (containsA && containsB) {
+        if ((a % 4) === rem4 && (b % 4) === rem4) {
           sub.classList.add("shared-sub");
         }
-
-        const sTitle = document.createElement("div");
-        sTitle.className = "subroom-title";
-        sTitle.textContent = `Subroom (mod 4 = ${rem4})`;
-        sub.appendChild(sTitle);
 
         const chips = document.createElement("div");
         chips.className = "chips";
@@ -1355,32 +1256,16 @@ For example, one should be as far away from three as two is from zero. Likewise,
 
   playBtn.addEventListener("click", () => {
     if (timer) {
-      stopPlayback();
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = "Play";
     } else {
-      startPlayback();
+      playBtn.textContent = "Pause";
+      timer = setInterval(() => {
+        shift = (shift + 1) % 8;
+        render();
+      }, 1100);
     }
-  });
-
-  stepBtn.addEventListener("click", () => {
-    stopPlayback();
-    shift = (shift + 1) % 8;
-    shiftSlider.value = shift;
-    render();
-  });
-
-  shiftSlider.addEventListener("input", () => {
-    stopPlayback();
-    shift = Number(shiftSlider.value);
-    render();
-  });
-
-  pills.forEach(pill => {
-    pill.addEventListener("click", () => {
-      pills.forEach(p => p.classList.remove("active"));
-      pill.classList.add("active");
-      gap = Number(pill.dataset.gap);
-      render();
-    });
   });
 
   render();
