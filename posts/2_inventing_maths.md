@@ -866,392 +866,231 @@ In general, when you add up the first \(n\) powers of \(2\), you get
 </script>
 ```
 
+You decide to humour the universe, and assume that these numbers, all one less than a power of two, actually do approach negative one.
 
+By adding one to every term in the sequence, we can state the powers of two approach zero.
 
+You now think to yourself, is there any way in which apparently large powers of two can be considered small?
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-In the real numbers, both series fail an important test: their terms do not get
-closer to zero. The first partial sums grow without bound; the alternating
-ones keep jumping between $1$ and $0$. Neither has an ordinary sum. The
-algebra sandbox has not disproved arithmetic. It has shown that “add the
-series” needs a meaning before we can use the rules for finite sums.
-
-## 2. Invent a meaning for “close”
-
-Return to the gentle series
+In effect, you are trying to make this formula more general:
 
 \[
-1+\frac12+\frac14+\cdots.
+1 + p + p^2 + p^3 + \cdots = \frac{1}{1 - p}
 \]
 
-After $N$ terms, its partial sum is
-$s_N=2(1-2^{-N})$. Its distance from $2$ is $2^{1-N}$. You can make that
-gap smaller than any positive tolerance $\epsilon$ by taking enough terms.
-And because the gaps keep shrinking, every later partial sum stays inside
-the same target zone.
+You have now learnt to look for any places where you made an arbitrary choice, to make your result more general.
 
-Play the game: choose how tiny the target zone around $2$ should be, then
-choose a number of terms. Can you trap the sum, and every sum after it?
+Here, that place turns out to be quite sneaky, so sneaky that it took mathematicians until the \(20^{th}\) century to find it.
+
+It is the way that we define distance between two rational numbers.
+
+Organising numbers on a line, might not be the only reasonable way to organise them.
+
+## 3. Invent a meaning for closeness
+
+The idea of distance, is a function, that takes in two numbers, and outputs a number indicating how far apart they are.
 
 ```html interactive
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
-  .card { max-width: 720px; margin: auto; }
-  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }
-  label { display: block; font-weight: 600; }
-  input { width: 100%; accent-color: #B45635; }
-  output { color: #B45635; font: 14px ui-monospace, monospace; }
-  button { margin: 12px 8px 0 0; border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 9px 12px; font: inherit; cursor: pointer; }
-  button.secondary { background: white; color: #1E1E1E; border-color: #D9D6CE; }
-  .answer { min-height: 42px; margin-top: 12px; padding: 10px; background: #F1EFE9; border-left: 3px solid #B45635; }
-  .track { position: relative; height: 34px; margin: 18px 4px 5px; border-bottom: 2px solid #8E8A80; }
-  .zone { position: absolute; bottom: -5px; height: 12px; background: #e6b566; opacity: .75; border-radius: 8px; }
-  .point { position: absolute; bottom: -8px; width: 10px; height: 18px; background: #B45635; border-radius: 5px; transform: translateX(-50%); }
-  .labels { display: flex; justify-content: space-between; color: #6B6963; font: 12px ui-monospace, monospace; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+
+  .rule-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+  .rule-label { font-size: 13px; font-weight: 600; color: #4A4843; text-transform: uppercase; letter-spacing: 0.04em; }
+  .rule-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { border: 1px solid #D9D6CE; border-radius: 5px; background: #FAF9F6; color: #1E1E1E; padding: 6px 12px; font: 13px ui-monospace, monospace; cursor: pointer; transition: all 0.15s ease; }
+  .pill:hover { background: #F1EFE9; }
+  .pill.active { background: #B45635; border-color: #B45635; color: #FFFFFF; font-weight: 600; }
+
+  .machine-stage { display: flex; flex-direction: column; gap: 16px; background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 18px 16px; margin-bottom: 16px; }
+  
+  .line-area { position: relative; height: 76px; margin: 0 22px; display: flex; align-items: center; user-select: none; }
+  .track { position: relative; width: 100%; height: 2px; background: #8E8A80; }
+  .tick { position: absolute; top: -5px; width: 1px; height: 12px; background: #B5B1A8; transform: translateX(-50%); }
+  .tick.major { height: 16px; top: -7px; width: 2px; background: #6B6963; }
+  .tick-num { position: absolute; top: 16px; transform: translateX(-50%); font: 12px ui-monospace, monospace; color: #6B6963; }
+  
+  .span-bar { position: absolute; top: -3px; height: 8px; background: #E6B566; border-radius: 4px; opacity: 0.85; pointer-events: none; }
+  
+  .handle { position: absolute; top: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; font: 12px ui-monospace, monospace; font-weight: 700; color: #FFFFFF; cursor: grab; z-index: 3; box-shadow: 0 2px 4px rgba(0,0,0,0.18); transition: transform 0.1s ease; }
+  .handle:active { cursor: grabbing; transform: translate(-50%, -50%) scale(1.12); }
+  .handle-a { background: #1E1E1E; }
+  .handle-b { background: #B45635; }
+
+  .function-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: #FAF9F6; border: 1px solid #EAE7E0; border-radius: 6px; font: 14px ui-monospace, monospace; }
+  .inputs-readout { display: flex; align-items: center; gap: 10px; color: #4A4843; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 700; color: #FFFFFF; }
+  .badge-a { background: #1E1E1E; }
+  .badge-b { background: #B45635; }
+
+  .output-readout { font-size: 16px; color: #1E1E1E; }
+  .output-readout strong { color: #B45635; font-size: 20px; }
+
+  .note-bar { font-size: 13.5px; color: #57544E; line-height: 1.45; }
+  .note-bar strong { color: #1E1E1E; }
 </style>
+
 <div class="card">
-  <div class="controls">
-    <label>Target tolerance ε: <output id="epsLabel"></output><input id="eps" type="range" min="0" max="40" value="20"></label>
-    <label>Terms chosen, N: <output id="nLabel"></output><input id="n" type="range" min="1" max="18" value="6"></label>
+  <div class="rule-bar">
+    <span class="rule-label">Distance Function d(a, b)</span>
+    <div class="rule-pills" id="rulePills">
+      <button class="pill active" data-rule="standard">|a &minus; b| (Usual)</button>
+      <button class="pill" data-rule="discrete">0 or 1 (Discrete)</button>
+      <button class="pill" data-rule="signed">a &minus; b (Broken?)</button>
+    </div>
   </div>
-  <div class="track"><div class="zone" id="zone"></div><div class="point" id="point"></div></div>
-  <div class="labels"><span>1.4</span><span>partial sum →</span><span>2.2</span></div>
-  <button id="check">Check my N</button><button id="reveal" class="secondary">Show the smallest N</button>
-  <div id="answer" class="answer" aria-live="polite">Can you make every partial sum from N onward stay within ε of 2?</div>
+
+  <div class="machine-stage">
+    <div class="line-area" id="lineArea">
+      <div class="track" id="track">
+        <div class="span-bar" id="spanBar"></div>
+        <div class="handle handle-a" id="handleA" title="Drag point a">a</div>
+        <div class="handle handle-b" id="handleB" title="Drag point b">b</div>
+      </div>
+    </div>
+
+    <div class="function-box">
+      <div class="inputs-readout">
+        <span>Inputs:</span>
+        <span><span class="badge badge-a">a</span> = <strong id="valA">-2</strong></span>
+        <span><span class="badge badge-b">b</span> = <strong id="valB">3</strong></span>
+      </div>
+      <div class="output-readout">
+        d(<span id="fnA">-2</span>, <span id="fnB">3</span>) = <strong id="outputVal">5</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-bar" id="noteBar">
+    <strong>Usual distance:</strong> Counts the number of steps between <em>a</em> and <em>b</em>. Notice that swapping <em>a</em> and <em>b</em> gives the exact same output, and overlapping them gives 0.
+  </div>
 </div>
+
 <script>
-  const eps = document.querySelector("#eps");
-  const n = document.querySelector("#n");
-  const epsLabel = document.querySelector("#epsLabel");
-  const nLabel = document.querySelector("#nLabel");
-  const answer = document.querySelector("#answer");
-  function tolerance() { return Math.pow(10, -4 + Number(eps.value) / 10); }
-  function smallestN(e) {
-    let count = 0;
-    while (Math.pow(2, 1 - count) >= e) count++;
-    return count;
+  const lineArea = document.querySelector("#lineArea");
+  const track = document.querySelector("#track");
+  const spanBar = document.querySelector("#spanBar");
+  const handleA = document.querySelector("#handleA");
+  const handleB = document.querySelector("#handleB");
+
+  const valA = document.querySelector("#valA");
+  const valB = document.querySelector("#valB");
+  const fnA = document.querySelector("#fnA");
+  const fnB = document.querySelector("#fnB");
+  const outputVal = document.querySelector("#outputVal");
+  const noteBar = document.querySelector("#noteBar");
+  const pills = document.querySelectorAll(".pill");
+
+  const MIN = -5;
+  const MAX = 5;
+  let posA = -2;
+  let posB = 3;
+  let currentRule = "standard";
+  let dragging = null;
+
+  // Build integer ticks from -5 to 5
+  for (let i = MIN; i <= MAX; i++) {
+    const pct = ((i - MIN) / (MAX - MIN)) * 100;
+    const tick = document.createElement("div");
+    tick.className = i === 0 ? "tick major" : "tick";
+    tick.style.left = `${pct}%`;
+    track.appendChild(tick);
+
+    const label = document.createElement("div");
+    label.className = "tick-num";
+    label.style.left = `${pct}%`;
+    label.textContent = i;
+    track.appendChild(label);
   }
-  function draw() {
-    const e = tolerance();
-    const count = Number(n.value);
-    const sum = 2 * (1 - Math.pow(2, -count));
-    epsLabel.textContent = e.toExponential(2);
-    nLabel.textContent = count;
-    const left = Math.max(0, Math.min(100, ((2 - e - 1.4) / .8) * 100));
-    const right = Math.max(0, Math.min(100, ((2 + e - 1.4) / .8) * 100));
-    const zone = document.querySelector("#zone");
-    zone.style.left = left + "%";
-    zone.style.width = Math.max(1, right - left) + "%";
-    document.querySelector("#point").style.left = Math.max(0, Math.min(100, ((sum - 1.4) / .8) * 100)) + "%";
+
+  function computeDistance(a, b, rule) {
+    if (rule === "standard") return Math.abs(a - b);
+    if (rule === "discrete") return a === b ? 0 : 1;
+    if (rule === "signed") return a - b;
+    return 0;
   }
-  eps.addEventListener("input", draw);
-  n.addEventListener("input", draw);
-  document.querySelector("#check").addEventListener("click", () => {
-    const e = tolerance();
-    const count = Number(n.value);
-    if (Math.pow(2, 1 - count) < e) {
-      answer.textContent = "You win: from N = " + count + " onward, every partial sum is less than ε = " + e.toExponential(2) + " away from 2.";
+
+  function render() {
+    const pctA = ((posA - MIN) / (MAX - MIN)) * 100;
+    const pctB = ((posB - MIN) / (MAX - MIN)) * 100;
+
+    handleA.style.left = `${pctA}%`;
+    handleB.style.left = `${pctB}%`;
+
+    const leftPct = Math.min(pctA, pctB);
+    const widthPct = Math.abs(pctA - pctB);
+    spanBar.style.left = `${leftPct}%`;
+    spanBar.style.width = `${widthPct}%`;
+
+    // Offset overlapping handles slightly so both remain grabbable
+    if (posA === posB) {
+      handleA.style.top = "36%";
+      handleB.style.top = "64%";
     } else {
-      answer.textContent = "Not quite. At N = " + count + ", the remaining gap is " + Math.pow(2, 1 - count).toExponential(2) + ". Try more terms.";
+      handleA.style.top = "50%";
+      handleB.style.top = "50%";
     }
+
+    valA.textContent = posA;
+    valB.textContent = posB;
+    fnA.textContent = posA;
+    fnB.textContent = posB;
+
+    const d = computeDistance(posA, posB, currentRule);
+    outputVal.textContent = d;
+
+    if (currentRule === "standard") {
+      noteBar.innerHTML = "<strong>Usual distance:</strong> Counts the steps between <em>a</em> and <em>b</em>. Swapping <em>a</em> and <em>b</em> gives the same answer, and overlapping them gives 0.";
+    } else if (currentRule === "discrete") {
+      noteBar.innerHTML = "<strong>Discrete distance:</strong> Outputs 0 if <em>a</em> and <em>b</em> are the exact same point, and 1 otherwise. Weird, yet completely valid mathematically!";
+    } else if (currentRule === "signed") {
+      noteBar.innerHTML = "<strong>Wait a second:</strong> If <em>a</em> is to the left of <em>b</em>, <em>a &minus; b</em> is negative! Can two numbers be &minus;" + Math.abs(d) + " units apart? That breaks our intuition of distance.";
+    }
+  }
+
+  function updateFromClientX(clientX) {
+    const rect = track.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const snapped = Math.round(MIN + ratio * (MAX - MIN));
+    if (dragging === "a") posA = snapped;
+    if (dragging === "b") posB = snapped;
+    render();
+  }
+
+  handleA.addEventListener("pointerdown", (e) => {
+    dragging = "a";
+    handleA.setPointerCapture(e.pointerId);
   });
-  document.querySelector("#reveal").addEventListener("click", () => {
-    const count = smallestN(tolerance());
-    n.value = count;
-    draw();
-    answer.textContent = "The smallest winning choice is N = " + count + ", because 2^(1−N) < ε. Every later partial sum is even closer.";
+
+  handleB.addEventListener("pointerdown", (e) => {
+    dragging = "b";
+    handleB.setPointerCapture(e.pointerId);
   });
-  draw();
+
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    updateFromClientX(e.clientX);
+  });
+
+  window.addEventListener("pointerup", () => {
+    dragging = null;
+  });
+
+  pills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      pills.forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      currentRule = pill.dataset.rule;
+      render();
+    });
+  });
+
+  render();
 </script>
 ```
 
-You have just invented the central idea of a limit: no matter how demanding a
-target zone someone chooses, you can find a point in the sequence after which
-all the terms stay inside it. In symbols, for every $\epsilon>0$, there is an
-$N$ such that $n\ge N$ implies $|s_n-2|<\epsilon$. The symbols are a compact
-record of the game you just played.
 
-## 3. What if the ruler is the hidden assumption?
 
-The game used the ordinary distance $|A-B|$. That choice feels inevitable
-because it is the one our rulers use. But perhaps “close” is something we can
-choose, as long as the choice behaves coherently.
 
-A distance should be nonnegative and symmetric, be zero exactly when two
-things are the same, and obey a triangle inequality. On a number line, we
-usually also want moving both points by the same amount not to change their
-distance. That last property is called translation-invariance. It is a useful
-extra check, not a substitute for the metric rules.
 
-Try a few candidates. The squared-difference rule
-$|A^2-B^2|$ looks plausible at first, but does it even distinguish different
-numbers reliably? And does adding $5$ to both inputs leave the distance alone?
-
-```html interactive
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
-  .card { max-width: 720px; margin: auto; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; }
-  label { display: block; font-size: 13px; font-weight: 600; }
-  input, select { width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #D9D6CE; border-radius: 4px; background: white; font: inherit; }
-  button { margin-top: 12px; border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 9px 12px; font: inherit; cursor: pointer; }
-  .result { min-height: 56px; margin-top: 12px; padding: 11px; background: #F1EFE9; border-left: 3px solid #B45635; }
-  .small { color: #6B6963; font-size: 12px; }
-</style>
-<div class="card">
-  <div class="grid">
-    <label>A<input id="a" type="number" value="3"></label>
-    <label>B<input id="b" type="number" value="7"></label>
-    <label>Candidate distance
-      <select id="metric">
-        <option value="usual">Usual: |A − B|</option>
-        <option value="adic">2-adic: 2^(−v₂(A − B))</option>
-        <option value="broken">Broken: |A² − B²|</option>
-      </select>
-    </label>
-  </div>
-  <button id="test">Compare before and after adding 5</button>
-  <div id="result" class="result" aria-live="polite">Try a distance rule and see whether the same shift preserves it.</div>
-  <div class="small">Translation-invariance is a helpful geometry check. Passing this test alone does not prove a rule is a metric.</div>
-</div>
-<script>
-  const a = document.querySelector("#a");
-  const b = document.querySelector("#b");
-  const metric = document.querySelector("#metric");
-  const result = document.querySelector("#result");
-  function valuation(value) {
-    if (value === 0n) return Infinity;
-    let count = 0;
-    while (value % 2n === 0n) { value /= 2n; count++; }
-    return count;
-  }
-  function distance(x, y) {
-    const difference = x - y;
-    if (metric.value === "usual") return (difference < 0n ? -difference : difference).toString();
-    if (metric.value === "broken") {
-      const squaredDifference = x * x - y * y;
-      return (squaredDifference < 0n ? -squaredDifference : squaredDifference).toString();
-    }
-    if (difference === 0n) return 0;
-    return "1/2^" + valuation(difference);
-  }
-  document.querySelector("#test").addEventListener("click", () => {
-    if (!/^-?\d+$/.test(a.value) || !/^-?\d+$/.test(b.value)) {
-      result.textContent = "Enter two whole numbers first.";
-      return;
-    }
-    const x = BigInt(a.value);
-    const y = BigInt(b.value);
-    const before = distance(x, y);
-    const after = distance(x + 5n, y + 5n);
-    const unchanged = before === after;
-    result.textContent = "Before: " + before + ". After shifting both by 5: " + after + ". " +
-      (unchanged ? "This rule passes this translation test." : "The distance changed: this rule fails translation-invariance.");
-  });
-</script>
-```
-
-Translation-invariance does not force us to use the usual ruler. It asks only
-that a geometry treat every location consistently. What if closeness depends
-not on how far apart two numbers look, but on how divisible their difference
-is by $2$?
-
-## 4. Walk into the 2-adic rooms
-
-Two integers share a room at level $k$ when they have the same remainder after
-division by $2^k$. For example, numbers in the room $3 \pmod 8$ are all the
-integers that leave remainder $3$ on division by $8$. Each room splits into
-two smaller rooms at the next level: the numbers that are $3 \pmod {16}$, and
-the numbers that are $11 \pmod {16}$.
-
-The 2-adic distance between different integers is
-\[
-d_2(A,B)=2^{-v_2(A-B)},
-\]
-where $v_2(m)$ counts how many factors of $2$ divide $m$. If the difference is
-divisible by $2^8$, the numbers share a room eight levels deep and are very
-close in this geometry. The integers $1$ and $9$ differ by $8$, so their
-2-adic distance is $1/8$—even though they are eight units apart on the usual
-line.
-
-Enter two numbers. Follow their shared rooms until they split.
-
-```html interactive
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #FAF9F6; color: #1E1E1E; font: 14px/1.4 system-ui, sans-serif; }
-  .card { max-width: 720px; margin: auto; }
-  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
-  label { display: grid; gap: 4px; font-weight: 600; }
-  input { width: 140px; padding: 8px; border: 1px solid #D9D6CE; border-radius: 4px; font: inherit; }
-  button { padding: 9px 12px; border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; font: inherit; cursor: pointer; }
-  .result { margin: 12px 0; color: #B45635; font-weight: 700; }
-  .tree { max-height: 225px; overflow: auto; padding: 8px; background: #F1EFE9; border-radius: 5px; }
-  .room { margin: 5px 0 5px 8px; padding: 7px; border: 1px solid #9db8a8; border-radius: 5px; background: #FAF9F6; }
-  .room.split { border-color: #B45635; }
-  .branch { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
-  .leaf { padding: 7px; border: 1px solid #D9D6CE; border-radius: 4px; background: white; }
-  .sum { margin-top: 12px; padding-top: 10px; border-top: 1px solid #D9D6CE; }
-  .rows { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 8px; }
-  .level { padding: 5px 2px; text-align: center; border: 1px solid #D9D6CE; border-radius: 4px; font: 11px ui-monospace, monospace; }
-  .level.same { background: #dce9df; border-color: #8ca993; }
-  .level.split { background: #f3ddd4; border-color: #B45635; }
-</style>
-<div class="card">
-  <div class="controls">
-    <label>First integer A<input id="a" type="number" value="1"></label>
-    <label>Second integer B<input id="b" type="number" value="9"></label>
-    <button id="compare">Find our shared rooms</button>
-  </div>
-  <div id="result" class="result" aria-live="polite"></div>
-  <div id="tree" class="tree"></div>
-  <div class="sum">
-    <button id="watch">Watch 1 + 2 + 4 + ... converge</button>
-    <div id="sumText">Each new term puts the partial sum in a deeper room with −1.</div>
-    <div id="rows" class="rows"></div>
-  </div>
-</div>
-<script>
-  const inputA = document.querySelector("#a");
-  const inputB = document.querySelector("#b");
-  const result = document.querySelector("#result");
-  const tree = document.querySelector("#tree");
-  const rows = document.querySelector("#rows");
-  const sumText = document.querySelector("#sumText");
-  let timer = null;
-  function parseInteger(input) {
-    if (!/^-?\d+$/.test(input.value)) throw new Error("Please enter whole integers.");
-    return BigInt(input.value);
-  }
-  function positiveRemainder(value, modulus) {
-    return ((value % modulus) + modulus) % modulus;
-  }
-  function valuation(value) {
-    if (value === 0n) return Infinity;
-    let count = 0;
-    while (value % 2n === 0n) { value /= 2n; count++; }
-    return count;
-  }
-  function room(label, split) {
-    const element = document.createElement("div");
-    element.className = "room" + (split ? " split" : "");
-    element.textContent = label;
-    return element;
-  }
-  function compare() {
-    try {
-      const a = parseInteger(inputA);
-      const b = parseInteger(inputB);
-      const depth = a === b ? 10 : valuation(a - b);
-      result.textContent = a === b
-        ? "Same integer: distance 0. They share every room, however deep you go."
-        : "They share " + depth + " rooms; 2-adic distance = 1/2^" + depth + " = " + Math.pow(2, -depth) + ".";
-      tree.replaceChildren();
-      let parent = room("All integers", false);
-      tree.appendChild(parent);
-      let current = parent;
-      const last = Math.min(12, depth === Infinity ? 10 : depth + 1);
-      for (let k = 1; k <= last; k++) {
-        const modulus = 1n << BigInt(k);
-        const ra = positiveRemainder(a, modulus);
-        const rb = positiveRemainder(b, modulus);
-        if (ra === rb) {
-          const child = room("Shared room: x ≡ " + ra + " (mod 2^" + k + ")", false);
-          current.appendChild(child);
-          current = child;
-        } else {
-          const split = room("At level " + k + " the shared room splits:", true);
-          const branches = document.createElement("div");
-          branches.className = "branch";
-          const left = document.createElement("div");
-          left.className = "leaf";
-          left.textContent = "A is in x ≡ " + ra + " (mod 2^" + k + ")";
-          const right = document.createElement("div");
-          right.className = "leaf";
-          right.textContent = "B is in x ≡ " + rb + " (mod 2^" + k + ")";
-          branches.append(left, right);
-          split.appendChild(branches);
-          current.appendChild(split);
-          break;
-        }
-      }
-    } catch (error) {
-      result.textContent = error.message;
-      tree.replaceChildren();
-    }
-  }
-  function showStep(n) {
-    rows.replaceChildren();
-    for (let k = 1; k <= 12; k++) {
-      const cell = document.createElement("div");
-      cell.className = "level " + (k <= n ? "same" : "split");
-      cell.textContent = "2^" + k + (k <= n ? ": same" : ": split");
-      rows.appendChild(cell);
-    }
-    const partial = (1n << BigInt(n)) - 1n;
-    sumText.textContent = "After " + n + " terms: Sₙ = " + partial + ". It shares " + n +
-      " rooms with −1, so d₂(Sₙ, −1) = 1/2^" + n + ".";
-  }
-  document.querySelector("#compare").addEventListener("click", compare);
-  document.querySelector("#watch").addEventListener("click", () => {
-    if (timer) { clearInterval(timer); timer = null; }
-    let n = 0;
-    showStep(0);
-    timer = setInterval(() => {
-      n++;
-      showStep(n);
-      if (n === 12) { clearInterval(timer); timer = null; }
-    }, 500);
-  });
-  compare();
-</script>
-```
-
-There is a useful reveal hiding in the last button. After $N$ terms,
-\[
-S_N=1+2+\cdots+2^{N-1}=2^N-1.
-\]
-So $S_N-(-1)=2^N$: the partial sum and $-1$ share the first $N$ rooms.
-Their 2-adic distance is $2^{-N}$, which tends to zero. In this geometry,
-the infinite series really does converge to $-1$. The algebra from the first
-sandbox now has a home: the terms get 2-adically small, and the series
-converges in the 2-adic number system.
-
-This is not a loophole that makes every divergent series add up. The
-alternating series still fails the basic test here: its terms are $1$ and
-$-1$, whose 2-adic distances from zero are both $1$. They do not approach
-zero, so its partial sums do not converge 2-adically either. The earlier
-$1/2$ was a formal or regularized value, not its ordinary sum in this new
-geometry.
-
-## 5. Discovering a world, or inventing a game?
-
-The path was circular in the best way. A suspicious pattern gave us a
-question. To take that question seriously, we changed what “close” means.
-That choice made a new kind of convergence possible, and the new convergence
-gave the pattern a precise meaning.
-
-The 2-adic numbers are not just a trick for rescuing one series. They form a
-whole number system used in parts of modern number theory. But the first step
-was modest: notice the hidden ruler, then ask what would happen if we built a
-different one.
