@@ -15,460 +15,280 @@ This is called Dürer's Problem.
 
 ```html interactive
 
-<div id="durer-lab">
-<style>
-#durer-lab {
-  --paper:#FAF9F6;--ink:#1E1E1E;--muted:#77736B;
-  --line:#E5E2DC;--rust:#B45635;--gold:#D5A24E;
-  background:var(--paper);color:var(--ink);
-  padding:16px;border-radius:9px;
-  font:14px/1.5 system-ui,sans-serif;
-}
-#durer-lab *{box-sizing:border-box}
-#durer-lab .card{
-  background:white;border:1px solid var(--line);
-  border-radius:7px;padding:15px;margin-bottom:12px;
-}
-#durer-lab .heading{font-weight:650;margin-bottom:10px}
-#durer-lab .controls{display:flex;gap:18px;flex-wrap:wrap}
-#durer-lab .control{flex:1;min-width:170px}
-#durer-lab input[type=range]{width:100%;accent-color:var(--rust)}
-#durer-lab .value{
-  color:var(--rust);font:600 14px ui-monospace,monospace;
-}
-#durer-lab .stage{
-  border:1px solid var(--line);border-radius:6px;
-  background:#FDFCFB;overflow:hidden;
-}
-#durer-lab canvas{width:100%;height:310px;display:block;touch-action:none;cursor:grab}
-#durer-lab canvas:active{cursor:grabbing}
-#durer-lab .net{
-  width:100%;height:auto;display:block;
-  background:#FDFCFB;border:1px solid var(--line);border-radius:6px;
-}
-#durer-lab button{
-  border:1px solid var(--rust);border-radius:5px;
-  padding:7px 12px;background:var(--rust);color:white;
-  font:600 13px system-ui;cursor:pointer;
-}
-#durer-lab button.alt{background:white;color:var(--rust)}
-#durer-lab button:hover{filter:brightness(.94)}
-#durer-lab .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
-#durer-lab .hint{font-size:12px;color:var(--muted);margin-top:8px}
-#durer-lab .stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
-#durer-lab .stats strong{color:var(--ink);font:600 14px ui-monospace,monospace}
-#durer-lab .status{
-  background:var(--paper);border:1px solid var(--line);
-  border-radius:5px;padding:10px 12px;margin-top:10px;font-size:13px;
-}
-#durer-lab .legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:12px}
-#durer-lab .key{display:inline-block;width:17px;height:3px;vertical-align:middle;margin-right:4px}
-#durer-lab .small{font-size:12px;color:var(--muted)}
-@media(max-width:500px){#durer-lab{padding:9px}#durer-lab canvas{height:260px}}
-</style>
+<div id="poly-lab">
+  <style>
+    #poly-lab{font:14px/1.45 system-ui,sans-serif;color:#292923;background:#f6f3ec;padding:18px;border-radius:14px}
+    #poly-lab *{box-sizing:border-box}
+    #poly-lab h2{font-size:22px;margin:0 0 5px}
+    #poly-lab h3{font-size:15px;margin:0 0 8px}
+    #poly-lab p{margin:5px 0 12px;color:#68665e}
+    #poly-lab .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    #poly-lab .panel{background:#fff;border:1px solid #e5e0d5;border-radius:10px;padding:12px;min-width:0}
+    #poly-lab textarea{width:100%;height:130px;resize:vertical;border:1px solid #d8d2c7;border-radius:7px;padding:9px;background:#fbfaf7;font:12px/1.5 ui-monospace,monospace;color:#292923}
+    #poly-lab button{border:0;border-radius:7px;padding:9px 12px;background:#a84f36;color:white;font-weight:600;cursor:pointer;margin:3px 3px 3px 0}
+    #poly-lab button.secondary{background:#eae5da;color:#38362f}
+    #poly-lab button:disabled{opacity:.5;cursor:wait}
+    #poly-lab canvas{width:100%;height:300px;display:block;background:#fbfaf7;border:1px solid #e5e0d5;border-radius:8px;touch-action:none}
+    #poly-lab .status{padding:10px;border-radius:8px;background:#f0ede5;margin-top:10px;min-height:42px}
+    #poly-lab .stats{display:flex;gap:16px;flex-wrap:wrap;margin:9px 0;color:#68665e;font-size:12px}
+    #poly-lab .stats b{color:#292923}
+    #poly-lab .hint{font-size:12px;color:#77736a}
+    #poly-lab .wide{grid-column:1/-1}
+    @media(max-width:650px){#poly-lab .grid{grid-template-columns:1fr}#poly-lab .wide{grid-column:auto}}
+  </style>
 
-<div class="card">
-  <div class="heading">1. Choose your solid</div>
-  <div class="controls">
-    <div class="control">
-      <label for="du-sides">Sides around the base</label>
-      <div class="value" id="du-n">5</div>
-      <input id="du-sides" type="range" min="3" max="9" value="5">
-    </div>
-  </div>
-  <div class="stats">
-    <span>Vertices <strong id="du-v">10</strong></span>
-    <span>Edges <strong id="du-e">15</strong></span>
-    <span>Faces <strong id="du-f">7</strong></span>
-  </div>
-</div>
+  <h2>Can you unfold your own polyhedron?</h2>
+  <p>Invent a solid, give its faces, and challenge the algorithm to find a net. Drag the solid to rotate it.</p>
 
-<div class="card">
-  <div class="heading">2. Cut your solid</div>
-  <div class="stage">
-    <canvas id="du-3d" aria-label="Rotatable three-dimensional prism. Click edges to cut them."></canvas>
-  </div>
-  <div class="hint">Drag to rotate the solid. Click an edge to cut it. Click it again to reconnect it.</div>
-  <div class="legend">
-    <span><i class="key" style="background:#B45635"></i>Cut</span>
-    <span><i class="key" style="background:#D5A24E"></i>Connected hinge</span>
-  </div>
-  <div class="actions">
-    <button id="du-reset">Reset cuts</button>
-    <button class="alt" id="du-view">Reset rotation</button>
-    <button class="alt" id="du-all">Cut every edge</button>
-  </div>
-</div>
+  <div class="grid">
+    <section class="panel">
+      <h3>1. Define your vertices</h3>
+      <p class="hint">One x, y, z coordinate per line. Vertex indices start at 0.</p>
+      <textarea id="pl-verts" spellcheck="false">-1,-1,-1
+1,-1,-1
+1,1,-1
+-1,1,-1
+-1,-1,1
+1,-1,1
+1,1,1
+-1,1,1</textarea>
+      <h3 style="margin-top:12px">2. Define your faces</h3>
+      <p class="hint">One face per line: list its vertex indices in order, separated by commas.</p>
+      <textarea id="pl-faces" spellcheck="false">0,3,2,1
+4,5,6,7
+0,1,5,4
+1,2,6,5
+2,3,7,6
+3,0,4,7</textarea>
+      <button id="pl-build">Build solid</button>
+      <button class="secondary" id="pl-cube">Cube example</button>
+      <button class="secondary" id="pl-tetra">Tetrahedron example</button>
+      <div id="pl-status" class="status">Ready to build. Try changing the coordinates or faces.</div>
+      <div class="stats" id="pl-stats"></div>
+    </section>
 
-<div class="card">
-  <div class="heading">3. Unfold it</div>
-  <div class="controls">
-    <div class="control">
-      <label for="du-unfold">Amount unfolded</label>
-      <div class="value" id="du-amount">100%</div>
-      <input id="du-unfold" type="range" min="0" max="100" value="100">
-    </div>
-  </div>
-  <svg id="du-net" class="net" viewBox="0 0 640 440" role="img" aria-label="Calculated unfolding of the prism. Overlapping faces are highlighted red."></svg>
-  <div class="legend">
-    <span><i class="key" style="background:#B45635"></i>Cut edge / collision</span>
-    <span><i class="key" style="background:#D5A24E"></i>Hinge</span>
-    <span><i class="key" style="background:#B9B2A7"></i>Face boundary</span>
-  </div>
-  <div class="status" id="du-status" aria-live="polite"></div>
-  <div class="actions">
-    <button id="du-flat">Unfold completely</button>
-    <button class="alt" id="du-fold">Fold back up</button>
-  </div>
-</div>
+    <section class="panel">
+      <h3>3. Your solid</h3>
+      <p class="hint">Drag to rotate. The highlighted edges are the hinges used by the current net.</p>
+      <canvas id="pl-3d"></canvas>
+      <div class="hint">The 3D view is a wireframe-style projection; it is not a physical simulation.</div>
+    </section>
 
-<div class="card">
-  <div class="heading">4. What have you discovered?</div>
-  <div class="stats">
-    <span>Connected groups <strong id="du-groups">1</strong></span>
-    <span>Hinges used <strong id="du-hinges">6</strong></span>
-    <span>Overlapping pairs <strong id="du-collisions">0</strong></span>
+    <section class="panel wide">
+      <h3>4. Find a net</h3>
+      <p>The search tries different spanning trees of the face-adjacency graph. Each tree determines which edges remain as hinges and which are cut.</p>
+      <button id="pl-search">Search for a non-overlapping net</button>
+      <button class="secondary" id="pl-next">Try another arrangement</button>
+      <button class="secondary" id="pl-reset">Reset view</button>
+      <div class="stats" id="pl-result-stats"></div>
+      <canvas id="pl-net"></canvas>
+      <div class="hint">Gold = hinge. Terracotta = cut. Red = overlapping faces. The net is scaled to fit the canvas.</div>
+    </section>
   </div>
-  <p class="small">
-    A net must contain every face, with the faces connected along edges.
-    But being connected isn't enough: the unfolded faces must not overlap.
-    Try to find a set of cuts that produces a single, non-overlapping net.
-  </p>
 </div>
 
 <script>
 (()=>{
-const root=document.getElementById("durer-lab");
-if(root.dataset.ready)return;
-root.dataset.ready="1";
-const $=id=>root.querySelector("#"+id);
-const canvas=$("du-3d"),ctx=canvas.getContext("2d"),svg=$("du-net");
-const NS="http://www.w3.org/2000/svg";
-let n=5,vertices=[],edges=[],faces=[],adj={},cuts=new Set();
-let yaw=-.55,pitch=.45,down=null,dragged=false;
-let unfold=1,layout=[],collisions=[],treeEdges=new Set(),groups=1;
+const root=document.getElementById('poly-lab');
+if(root.dataset.ready)return;root.dataset.ready='1';
+const $=id=>root.querySelector('#pl-'+id);
+const v3=(a,b)=>a.map((x,i)=>x-b[i]);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>Math.hypot(...a);
+const unit=a=>{let n=norm(a);return a.map(x=>x/n)};
+const key=(a,b)=>a<b?a+','+b:b+','+a;
+let V=[],F=[],edges=[],adj=[],local=[],layout=null,overlaps=[],hinges=new Set();
+let rotX=-.45,rotY=.65,drag=null,valid=false,lastCandidates=0;
 
-const edgeKey=(a,b)=>[a,b].sort((x,y)=>x-y).join(":");
-const add=(tag,attrs,parent=svg)=>{
- const el=document.createElementNS(NS,tag);
- for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
- parent.appendChild(el);return el;
-};
-const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
-const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
-const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
-const len=a=>Math.hypot(a[0],a[1]);
-const norm=a=>{let l=len(a)||1;return[a[0]/l,a[1]/l]};
-const mix=(a,b,t)=>[a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t];
-
-function build(){
- vertices=[];edges=[];faces=[];adj={};cuts=new Set();
- for(let r=0;r<2;r++)for(let i=0;i<n;i++){
-  const a=2*Math.PI*i/n+Math.PI/2;
-  vertices.push([1.2*Math.cos(a),r?0.85:-0.85,1.2*Math.sin(a)]);
+function say(s){$('status').textContent=s}
+function parse(){
+ const verts=$('verts').value.trim().split(/\n/).map(x=>x.trim().split(/[,\s]+/).map(Number));
+ const faces=$('faces').value.trim().split(/\n/).map(x=>x.trim().split(/[,\s]+/).map(Number));
+ if(verts.length<4||verts.some(p=>p.length!==3||p.some(x=>!Number.isFinite(x))))throw Error('Enter at least four vertices, each with three finite coordinates.');
+ if(faces.length<4||faces.some(f=>f.length<3||f.some(i=>!Number.isInteger(i)||i<0||i>=verts.length)||new Set(f).size!==f.length))throw Error('Each face needs at least three distinct, valid vertex indices.');
+ V=verts;F=faces;edges=[];adj=[];local=[];
+ const edgeMap=new Map();
+ F.forEach((f,fi)=>f.forEach((a,i)=>{
+  let b=f[(i+1)%f.length],k=key(a,b);
+  if(!edgeMap.has(k))edgeMap.set(k,[]);
+  edgeMap.get(k).push({face:fi,a,b});
+ }));
+ for(const [k,uses] of edgeMap){
+  if(uses.length!==2)throw Error('Not a closed 2-manifold: edge '+k+' belongs to '+uses.length+' faces, not exactly two.');
+  edges.push({key:k,a:uses[0].a,b:uses[0].b,uses});
  }
- const vi=(r,i)=>r*n+(i+n)%n;
- const faceDefs=[];
- faceDefs.push({name:"Bottom",ids:Array.from({length:n},(_,i)=>vi(0,n-i-1))});
- faceDefs.push({name:"Top",ids:Array.from({length:n},(_,i)=>vi(1,i))});
- for(let i=0;i<n;i++)faceDefs.push({
-  name:"Side "+(i+1),
-  ids:[vi(0,i),vi(0,i+1),vi(1,i+1),vi(1,i)]
+ // Check that the face-adjacency graph is connected.
+ adj=F.map(()=>[]);
+ edges.forEach(e=>{
+  let [u,w]=e.uses;
+  adj[u.face].push({face:w.face,a:e.a,b:e.b,key:e.key});
+  adj[w.face].push({face:u.face,a:e.a,b:e.b,key:e.key});
  });
- for(let f=0;f<faceDefs.length;f++){
-  const def=faceDefs[f],p=def.ids.map(i=>vertices[i]);
-  const origin=p[0];
-  const u=norm3(sub3(p[1],origin));
-  const normal=norm3(cross3(sub3(p[1],origin),sub3(p[2],origin)));
-  const v=cross3(normal,u);
-  const local=def.ids.map(id=>{
-   const d=sub3(vertices[id],origin);
-   return [dot3(d,u),dot3(d,v)];
-  });
-  faces.push({...def,local,edges:[]});
- }
- function register(a,b,face,localA,localB){
-  const k=edgeKey(a,b);
-  if(!adj[k])adj[k]=[];
-  adj[k].push({face, a,b,localA,localB});
- }
- for(let fi=0;fi<faces.length;fi++){
-  const f=faces[fi];
-  for(let j=0;j<f.ids.length;j++){
-   const a=f.ids[j],b=f.ids[(j+1)%f.ids.length],k=edgeKey(a,b);
-   register(a,b,fi,j,(j+1)%f.ids.length);
-   f.edges.push(k);
-  }
- }
- for(const [k,entries] of Object.entries(adj)){
-  const [a,b]=k.split(":").map(Number);
-  edges.push({a,b,k,entries});
- }
- // Keep a simple tree as the starting net: one side strip with caps.
- const keep=new Set([
-  edgeKey(0,1),
-  edgeKey(n, n+1),
-  edgeKey(0,n)
- ]);
- for(const e of edges)if(!keep.has(e.k))cuts.add(e.k);
- $("du-n").textContent=n;
- $("du-v").textContent=vertices.length;
- $("du-e").textContent=edges.length;
- $("du-f").textContent=faces.length;
- update();
-}
-
-function sub3(a,b){return a.map((x,i)=>x-b[i])}
-function dot3(a,b){return a.reduce((s,x,i)=>s+x*b[i],0)}
-function cross3(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
-function norm3(a){const l=Math.hypot(...a)||1;return a.map(x=>x/l)}
-
-function rotate3(p){
- let [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw);
- [x,z]=[x*cy-z*sy,x*sy+z*cy];
- let cp=Math.cos(pitch),sp=Math.sin(pitch);
- [y,z]=[y*cp-z*sp,y*sp+z*cp];
- return[x,y,z];
-}
-let projected=[];
-function project(p){
- const q=rotate3(p),depth=q[2]+4.8;
- return {x:canvas.clientWidth/2+q[0]*235/depth,
- y:canvas.clientHeight/2-q[1]*235/depth,z:q[2]};
-}
-function resize(){
- const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
- canvas.width=r.width*d;canvas.height=r.height*d;
- ctx.setTransform(d,0,0,d,0,0);draw3d();
-}
-function draw3d(){
- const w=canvas.clientWidth,h=canvas.clientHeight;
- if(!w||!h)return;
- ctx.clearRect(0,0,w,h);
- projected=vertices.map(project);
- const ordered=faces.map((f,i)=>{
-  const ps=f.ids.map(id=>projected[id]);
-  return {i,ps,z:ps.reduce((s,p)=>s+p.z,0)/ps.length};
- }).sort((a,b)=>a.z-b.z);
- for(const f of ordered){
-  ctx.beginPath();f.ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-  ctx.closePath();
-  ctx.fillStyle=f.i===0?"#E9E3D9":f.i===1?"#F2E6D4":"#F8F3EB";
-  ctx.fill();ctx.strokeStyle="#D9D3C9";ctx.lineWidth=1;ctx.stroke();
- }
- for(const e of edges){
-  const a=projected[e.a],b=projected[e.b];
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-  ctx.strokeStyle=cuts.has(e.k)?"#B45635":"#D5A24E";
-  ctx.lineWidth=cuts.has(e.k)?3:2.5;ctx.stroke();
- }
- for(const p of projected){
-  ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);
-  ctx.fillStyle="#1E1E1E";ctx.fill();
- }
-}
-
-function transformFace(face, edgeEntry, targetA,targetB, parentCentre){
- const pA=face.local[edgeEntry.localA],pB=face.local[edgeEntry.localB];
- const axis=norm(sub(pB,pA)),perp=[-axis[1],axis[0]];
- const qAxis=norm(sub(targetB,targetA)),qPerp=[-qAxis[1],qAxis[0]];
- const centre=face.local.reduce((s,p)=>[s[0]+p[0]/face.local.length,s[1]+p[1]/face.local.length],[0,0]);
- const h=dot(sub(centre,pA),perp);
- const parentSide=Math.sign(cross(sub(targetB,targetA),sub(parentCentre,targetA)))||1;
- const sign= -parentSide*(Math.sign(h)||1);
- return face.local.map(p=>{
-  const d=sub(p,pA),t=dot(d,axis),v=dot(d,perp)*sign;
-  return [targetA[0]+qAxis[0]*t+qPerp[0]*v,
-          targetA[1]+qAxis[1]*t+qPerp[1]*v];
+ let seen=new Set([0]),q=[0];
+ while(q.length){let i=q.shift();for(const a of adj[i])if(!seen.has(a.face)){seen.add(a.face);q.push(a.face)}}
+ if(seen.size!==F.length)throw Error('The faces do not form one connected solid.');
+ // Face-local coordinates and planarity.
+ local=F.map((f,fi)=>{
+  const p=V[f[0]],u=unit(v3(V[f[1]],p));
+  let n=null;
+  for(let i=2;i<f.length;i++){let c=cross(v3(V[f[i]],p),v3(V[f[1]],p));if(norm(c)>1e-8){n=unit(c);break}}
+  if(!n)throw Error('Face '+fi+' is degenerate.');
+  let w=cross(n,u);
+  let pts=f.map(id=>{let d=v3(V[id],p);return [dot(d,u),dot(d,w)]});
+  let scale=Math.max(1,...pts.map(norm));
+  if(pts.some((pt,i)=>Math.abs(dot(v3(V[f[i]],p),n))>scale*1e-6))throw Error('Face '+fi+' is not planar.');
+  // Check that the face polygon is convex.
+  let turns=pts.map((p,i)=>{let a=pts[(i+1)%pts.length],b=pts[(i+2)%pts.length];return (a[0]-p[0])*(b[1]-a[1])-(a[1]-p[1])*(b[0]-a[0])});
+  if(turns.some(t=>Math.abs(t)<1e-9)||!(turns.every(t=>t>0)||turns.every(t=>t<0)))throw Error('Face '+fi+' must be a non-degenerate convex polygon.');
+  return pts;
  });
-}
-
-function getLayout(){
- const placed=Array(faces.length).fill(null);
- const parent=Array(faces.length).fill(-1);
- const used=new Set();
- const components=[];
- const hingeEdges=edges.filter(e=>!cuts.has(e.k));
- for(let start=0;start<faces.length;start++){
-  if(placed[start])continue;
-  placed[start]=faces[start].local.map(p=>p.slice());
-  const queue=[start],component=[];
-  while(queue.length){
-   const fi=queue.shift();component.push(fi);
-   const f=faces[fi];
-   for(const k of f.edges){
-    if(cuts.has(k))continue;
-    const e=adj[k];
-    const other=e.find(x=>x.face!==fi);
-    if(!other||placed[other.face])continue;
-    const here=e.find(x=>x.face===fi);
-    const ia=faces[fi].ids.indexOf(here.a),ib=faces[fi].ids.indexOf(here.b);
-    const targetA=placed[fi][ia],targetB=placed[fi][ib];
-    const parentCentre=placed[fi].reduce((s,p)=>[s[0]+p[0]/placed[fi].length,s[1]+p[1]/placed[fi].length],[0,0]);
-    placed[other.face]=transformFace(faces[other.face],other,targetA,targetB,parentCentre);
-    parent[other.face]=fi;
-    used.add(k);
-    queue.push(other.face);
-   }
-  }
-  components.push(component);
+ // Convexity: every vertex must lie on one side of each face plane.
+ for(let fi=0;fi<F.length;fi++){
+  let f=F[fi],p=V[f[0]],n=unit(cross(v3(V[f[2]],p),v3(V[f[1]],p)));
+  let ds=V.map(x=>dot(v3(x,p),n)),pos=ds.some(x=>x>1e-6),neg=ds.some(x=>x< -1e-6);
+  if(pos&&neg)throw Error('The solid is not convex: vertices lie on both sides of face '+fi+'.');
  }
- // Separate disconnected components for visibility.
- let offset=0;
- for(const comp of components){
-  const pts=comp.flatMap(i=>placed[i]);
-  const minX=Math.min(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[0]));
-  const width=maxX-minX;
-  for(const i of comp)placed[i]=placed[i].map(p=>[p[0]-minX+offset,p[1]]);
-  offset+=width+0.8;
- }
- const all=placed.flat();
- const minX=Math.min(...all.map(p=>p[0])),maxX=Math.max(...all.map(p=>p[0]));
- const minY=Math.min(...all.map(p=>p[1])),maxY=Math.max(...all.map(p=>p[1]));
- const spanX=maxX-minX||1,spanY=maxY-minY||1;
- const scale=Math.min(560/spanX,365/spanY);
- const centreX=(minX+maxX)/2,centreY=(minY+maxY)/2;
- const normalised=placed.map(poly=>poly.map(p=>[
-  320+(p[0]-centreX)*scale,
-  220-(p[1]-centreY)*scale
- ]));
- return {normalised,components,used};
+ valid=true;layout=null;overlaps=[];hinges.clear();
+ $('stats').innerHTML='<span><b>'+V.length+'</b> vertices</span><span><b>'+edges.length+'</b> edges</span><span><b>'+F.length+'</b> faces</span>';
+ $('result-stats').textContent='Build a solid, then run the search.';
+ draw3d();drawNet();
+ say('Valid convex polyhedron! The mesh is closed, connected, and convex.');
 }
-
-function overlap(a,b){
- // Separating-axis test. Positive overlap on every axis means
- // the interiors of the two polygons intersect.
- for(const poly of [a,b]){
-  for(let i=0;i<poly.length;i++){
-   const p=poly[i],q=poly[(i+1)%poly.length];
-   const axis=norm([-(q[1]-p[1]),q[0]-p[0]]);
-   const A=a.map(v=>dot(v,axis)),B=b.map(v=>dot(v,axis));
-   const amount=Math.min(Math.max(...A),Math.max(...B))-
-                Math.max(Math.min(...A),Math.min(...B));
-   if(amount<=0.8)return false;
+function center(poly){return [poly.reduce((s,p)=>s+p[0],0)/poly.length,poly.reduce((s,p)=>s+p[1],0)/poly.length]}
+function reflect(p,a,b){let d=[b[0]-a[0],b[1]-a[1]],t=((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/(d[0]*d[0]+d[1]*d[1]);let foot=[a[0]+t*d[0],a[1]+t*d[1]];return [2*foot[0]-p[0],2*foot[1]-p[1]]}
+function mapChild(parentPoly,childFace,edge){
+ let pf=F[edge.parent],cf=F[childFace];
+ let pa=pf.indexOf(edge.a),pb=pf.indexOf(edge.b),ca=cf.indexOf(edge.a),cb=cf.indexOf(edge.b);
+ let A=parentPoly[pa],B=parentPoly[pb],C=local[childFace][ca],D=local[childFace][cb];
+ let ux=unit([D[0]-C[0],D[1]-C[1]]),vx=unit([B[0]-A[0],B[1]-A[1]]);
+ let angle=Math.atan2(vx[1],vx[0])-Math.atan2(ux[1],ux[0]),cs=Math.cos(angle),sn=Math.sin(angle);
+ let transform=p=>{let x=p[0]-C[0],y=p[1]-C[1];return [A[0]+x*cs-y*sn,A[1]+x*sn+y*cs]};
+ let out=local[childFace].map(transform);
+ // Put the child on the opposite side of the shared edge.
+ let pc=center(parentPoly),cc=center(out);
+ const side=p=>(B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0]);
+ if(side(pc)*side(cc)>0)out=out.map(p=>reflect(p,A,B));
+ return out;
+}
+function unfold(tree){
+ let placed=new Map(),used=new Set(),rootFace=0;
+ placed.set(rootFace,local[rootFace].map(p=>p.slice()));
+ let q=[rootFace];
+ while(q.length){
+  let p=q.shift();
+  let links=adj[p].filter(a=>tree.has(a.key)).sort(()=>Math.random()-.5);
+  for(const a of links)if(!placed.has(a.face)){
+   placed.set(a.face,mapChild(placed.get(p),a.face,{...a,parent:p}));
+   used.add(a.key);q.push(a.face);
   }
+ }
+ if(placed.size!==F.length)return null;
+ return F.map((_,i)=>placed.get(i));
+}
+function sat(polyA,polyB){
+ for(const poly of [polyA,polyB])for(let i=0;i<poly.length;i++){
+  let a=poly[i],b=poly[(i+1)%poly.length],axis=unit([-(b[1]-a[1]),b[0]-a[0]]);
+  let pa=polyA.map(p=>dot(p,axis)),pb=polyB.map(p=>dot(p,axis));
+  let overlap=Math.min(Math.max(...pa),Math.max(...pb))-Math.max(Math.min(...pa),Math.min(...pb));
+  if(overlap<=1e-5)return false;
  }
  return true;
 }
-
-function renderNet(){
- const result=getLayout();
- layout=result.normalised;
- collisions=[];
- for(let i=0;i<faces.length;i++)for(let j=i+1;j<faces.length;j++){
-  // Faces joined by an edge naturally touch; they are not collisions.
-  const shared=faces[i].edges.some(k=>faces[j].edges.includes(k));
-  if(!shared&&overlap(layout[i],layout[j]))collisions.push([i,j]);
- }
- // Also interpolate between the original face layout and the unfolded layout.
- svg.innerHTML="";
- add("rect",{x:0,y:0,width:640,height:440,fill:"#FDFCFB"});
- const flat=layout;
- const start=flat.map(poly=>poly.map(p=>[320+(p[0]-320)*.03,220+(p[1]-220)*.03]));
- const current=flat.map((poly,i)=>poly.map((p,j)=>mix(start[i][j],p,unfold)));
- for(let i=0;i<faces.length;i++){
-  const poly=current[i];
-  const collision=collisions.some(pair=>pair.includes(i));
-  add("polygon",{
-   points:poly.map(p=>p.join(",")).join(" "),
-   fill:collision?"#E9B7A7":i===0?"#E9E3D9":i===1?"#F2E6D4":i%2?"#F7F1E8":"#F2EBDD",
-   stroke:collision?"#B45635":"#B9B2A7",
-   "stroke-width":collision?2.5:1.5
-  });
-  const c=poly.reduce((s,p)=>[s[0]+p[0]/poly.length,s[1]+p[1]/poly.length],[0,0]);
-  add("text",{x:c[0],y:c[1]+4,"text-anchor":"middle",
-   "font-size":12,fill:"#625D55"}).textContent=faces[i].name;
- }
- // Mark cut edges and hinge edges in the net.
- for(const e of edges){
-  const pair=adj[e.k];
-  if(pair.length<2)continue;
-  for(const entry of pair){
-   const fi=entry.face,idx=faces[fi].ids.indexOf(e.a);
-   const next=(idx+1)%faces[fi].ids.length;
-   const p=current[fi][idx],q=current[fi][next];
-   const isCut=cuts.has(e.k);
-   add("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],
-    stroke:isCut?"#B45635":"#D5A24E",
-    "stroke-width":isCut?2.7:3.2,
-    "stroke-dasharray":isCut?"4 3":"none",
-    "stroke-linecap":"round"});
-  }
- }
- $("du-groups").textContent=result.components.length;
- $("du-hinges").textContent=result.used.size;
- $("du-collisions").textContent=collisions.length;
- const cycleEdges=edges.filter(e=>!cuts.has(e.k)&&!result.used.has(e.k)).length;
- const status=$("du-status");
- if(collisions.length){
-  status.innerHTML="<strong>There's a collision.</strong> "+collisions.length+
-   " pair(s) of faces overlap in the flat arrangement. Try changing your cuts.";
- }else if(result.components.length>1){
-  status.innerHTML="<strong>Your solid has split apart.</strong> There are "+
-   result.components.length+" separate groups of faces. Reconnect some edges to make one net.";
- }else if(cycleEdges>0){
-  status.innerHTML="<strong>Connected, but over-constrained.</strong> "+
-   cycleEdges+" extra uncut hinge(s) close cycles. A tree of hinges is used to calculate this unfolding.";
- }else{
-  status.innerHTML="<strong>A non-overlapping connected unfolding!</strong> "+
-   "All "+faces.length+" faces are connected, and no face interiors overlap. Can you find another net?";
- }
+function findOverlaps(polys){
+ let hits=[];
+ for(let i=0;i<polys.length;i++)for(let j=i+1;j<polys.length;j++)if(sat(polys[i],polys[j]))hits.push([i,j]);
+ return hits;
 }
-function update(){
- draw3d();renderNet();
+function randomTree(){
+ let order=Array.from({length:F.length},(_,i)=>i).sort(()=>Math.random()-.5);
+ let seen=new Set([order[0]]),tree=new Set(),q=[order[0]];
+ while(q.length){
+  let f=q.shift(),links=adj[f].slice().sort(()=>Math.random()-.5);
+  for(const a of links)if(!seen.has(a.face)){seen.add(a.face);tree.add(a.key);q.push(a.face)}
+ }
+ return tree;
 }
-function nearestEdge(x,y){
- let best=null,bd=14;
- for(const e of edges){
-  const a=projected[e.a],b=projected[e.b],dx=b.x-a.x,dy=b.y-a.y;
-  const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));
-  const d=Math.hypot(x-a.x-t*dx,y-a.y-t*dy);
-  if(d<bd){bd=d;best=e;}
+function search(){
+ if(!valid)return;
+ let best=null,bestHits=Infinity,bestTree=null,attempts=700;
+ for(let i=0;i<attempts;i++){
+  let tree=randomTree(),polys=unfold(tree);
+  if(!polys)continue;
+  let hits=findOverlaps(polys);
+  if(hits.length<bestHits){best={polys,hits};bestHits=hits.length;bestTree=tree}
+  if(!hits.length){best={polys,hits};bestTree=tree;break}
  }
- return best;
+ layout=best?.polys||null;overlaps=best?.hits||[];hinges=bestTree||new Set();
+ lastCandidates=attempts;
+ drawNet();draw3d();
+ $('result-stats').innerHTML='<span><b>'+hinges.size+'</b> hinges</span><span><b>'+overlaps.length+'</b> overlapping face pairs</span><span><b>'+attempts+'</b> candidate limit</span>';
+ if(layout&&overlaps.length===0)say('Found a non-overlapping unfolding! Try another arrangement to see whether a different net works.');
+ else if(layout)say('No net found in this search. The best candidate has '+overlaps.length+' overlapping face pairs. That does not prove no net exists.');
+ else say('Could not construct an unfolding for this mesh.');
 }
-canvas.addEventListener("pointerdown",ev=>{
- down={x:ev.clientX,y:ev.clientY,lastX:ev.clientX,lastY:ev.clientY};
- dragged=false;canvas.setPointerCapture(ev.pointerId);
-});
-canvas.addEventListener("pointermove",ev=>{
- if(!down)return;
- const dx=ev.clientX-down.lastX,dy=ev.clientY-down.lastY;
- if(Math.hypot(ev.clientX-down.x,ev.clientY-down.y)>4)dragged=true;
- if(dragged){
-  yaw+=dx*.009;
-  pitch=Math.max(-1.35,Math.min(1.35,pitch+dy*.009));
-  draw3d();
- }
- down.lastX=ev.clientX;down.lastY=ev.clientY;
-});
-canvas.addEventListener("pointerup",ev=>{
- if(!down)return;
- if(!dragged){
-  const r=canvas.getBoundingClientRect();
-  const e=nearestEdge(ev.clientX-r.left,ev.clientY-r.top);
-  if(e){cuts.has(e.k)?cuts.delete(e.k):cuts.add(e.k);update();}
- }
- down=null;
-});
-$("du-sides").addEventListener("input",ev=>{
- n=Number(ev.target.value);build();
-});
-$("du-unfold").addEventListener("input",ev=>{
- unfold=Number(ev.target.value)/100;
- $("du-amount").textContent=ev.target.value+"%";
- renderNet();
-});
-$("du-reset").addEventListener("click",build);
-$("du-view").addEventListener("click",()=>{yaw=-.55;pitch=.45;draw3d();});
-$("du-all").addEventListener("click",()=>{cuts=new Set(edges.map(e=>e.k));update();});
-$("du-flat").addEventListener("click",()=>{$("du-unfold").value=100;$("du-unfold").dispatchEvent(new Event("input"));});
-$("du-fold").addEventListener("click",()=>{$("du-unfold").value=0;$("du-unfold").dispatchEvent(new Event("input"));});
-if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);
-else window.addEventListener("resize",resize);
-build();resize();
+function project(p){
+ let x=p[0],y=p[1],z=p[2];
+ let cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
+ let X=x*cy-z*sy,Z=x*sy+z*cy,Y=y*cx-Z*sx;
+ return [X,Y];
+}
+function canvasSetup(c){
+ let r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;
+ c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));
+ let ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return {ctx,w:r.width,h:r.height};
+}
+function draw3d(){
+ let c=$('3d'),{ctx,w,h}=canvasSetup(c);ctx.clearRect(0,0,w,h);
+ if(!valid){ctx.fillStyle='#777';ctx.fillText('Build a solid to begin',20,30);return}
+ let P=V.map(project),max=Math.max(...P.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))),1),s=Math.min(w,h)*.34/max;
+ let xy=P.map(p=>[w/2+p[0]*s,h/2-p[1]*s]);
+ // Draw translucent faces.
+ F.forEach((f,i)=>{
+  ctx.beginPath();f.forEach((id,j)=>{let p=xy[id];j?ctx.lineTo(...p):ctx.moveTo(...p)});ctx.closePath();
+  ctx.fillStyle='rgba(190,165,120,.13)';ctx.fill();
+ });
+ edges.forEach(e=>{
+  let a=xy[e.a],b=xy[e.b],hinge=hinges.has(e.key);
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);
+  ctx.strokeStyle=hinge?'#b68a32':'#a84f36';ctx.lineWidth=hinge?3:1.7;ctx.stroke();
+ });
+ xy.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],3,0,Math.PI*2);ctx.fillStyle='#38362f';ctx.fill()});
+}
+function drawNet(){
+ let c=$('net'),{ctx,w,h}=canvasSetup(c);ctx.clearRect(0,0,w,h);
+ if(!layout){ctx.fillStyle='#777';ctx.fillText('Your unfolding will appear here.',16,28);return}
+ let all=layout.flat(),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+ let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ let s=Math.min((w-50)/Math.max(maxX-minX,.1),(h-50)/Math.max(maxY-minY,.1));
+ let ox=(w-(maxX-minX)*s)/2-minX*s,oy=(h-(maxY-minY)*s)/2+maxY*s;
+ let xy=p=>[ox+p[0]*s,oy-p[1]*s];
+ layout.forEach((poly,i)=>{
+  ctx.beginPath();poly.forEach((p,j)=>{let q=xy(p);j?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();
+  ctx.fillStyle=overlaps.some(x=>x.includes(i))?'rgba(190,50,40,.25)':'rgba(190,165,120,.25)';
+  ctx.fill();ctx.strokeStyle='#aaa18f';ctx.lineWidth=1;ctx.stroke();
+  let cc=xy(center(poly));ctx.fillStyle='#38362f';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('Face '+i,cc[0],cc[1]);
+ });
+ edges.forEach(e=>{
+  let [u,v]=e.uses,fi=u.face,f=F[fi],ia=f.indexOf(e.a),ib=f.indexOf(e.b);
+  let a=xy(layout[fi][ia]),b=xy(layout[fi][ib]);
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);
+  ctx.strokeStyle=hinges.has(e.key)?'#b68a32':'#a84f36';ctx.lineWidth=hinges.has(e.key)?3:1.7;ctx.stroke();
+ });
+}
+$('build').onclick=()=>{try{parse()}catch(e){valid=false;layout=null;say('Cannot build: '+e.message);$('stats').textContent='';draw3d();drawNet()}};
+$('search').onclick=search;
+$('next').onclick=search;
+$('reset').onclick=()=>{rotX=-.45;rotY=.65;draw3d()};
+$('cube').onclick=()=>{$('verts').value='-1,-1,-1\n1,-1,-1\n1,1,-1\n-1,1,-1\n-1,-1,1\n1,-1,1\n1,1,1\n-1,1,1';$('faces').value='0,3,2,1\n4,5,6,7\n0,1,5,4\n1,2,6,5\n2,3,7,6\n3,0,4,7';$('build').click()};
+$('tetra').onclick=()=>{$('verts').value='1,1,1\n-1,-1,1\n-1,1,-1\n1,-1,-1';$('faces').value='0,1,2\n0,3,1\n0,2,3\n1,3,2';$('build').click()};
+const c=$('3d');
+c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-drag.x)*.009;rotX+=(e.clientY-drag.y)*.009;drag={x:e.clientX,y:e.clientY};draw3d()});
+c.addEventListener('pointerup',()=>drag=null);
+window.addEventListener('resize',()=>{draw3d();drawNet()});
+$('build').click();
 })();
 </script>
-</div>
 
 ```
