@@ -774,14 +774,14 @@ In general, when you add up the first \(n\) powers of \(2\), you get
   <div class="visual-stage">
     <div class="bar-label">
       <span>Sum of blocks: <strong id="sumLabel" style="color:#1E1E1E;">1</strong></span>
-      <span>Next power of 2: <strong id="targetLabel" style="color:#1E1E1E;">2¹ = 2</strong></span>
+      <span>Next power of 2: <strong id="targetLabel" style="color:#1E1E1E;">2^1 = 2</strong></span>
     </div>
     <div class="bar-track" id="barTrack"></div>
   </div>
 
   <div class="equation-box">
     <div class="eq-terms" id="eqTerms">1 = 1</div>
-    <div class="eq-formula" id="eqFormula">2<sup>1</sup> − 1 = <span>1</span></div>
+    <div class="eq-formula" id="eqFormula">2^1 &minus; 1 = <span>1</span></div>
   </div>
 </div>
 
@@ -798,20 +798,18 @@ In general, when you add up the first \(n\) powers of \(2\), you get
   const removeBtn = document.querySelector("#removeBtn");
   const resetBtn = document.querySelector("#resetBtn");
 
-  let n = 0; // Highest exponent included (0 means just 2^0 = 1)
-  const MAX_N = 6; // Goes up to 1 + 2 + 4 + 8 + 16 + 32 + 64 = 127
+  let n = 0;
+  const MAX_N = 6;
 
   function render() {
     const nextPower = Math.pow(2, n + 1);
     const partialSum = nextPower - 1;
 
-    // Update top readouts
     nVal.textContent = n;
     sumVal.textContent = partialSum;
     sumLabel.textContent = partialSum;
-    targetLabel.innerHTML = `2<sup>${n + 1}</sup> = ${nextPower}`;
+    targetLabel.textContent = `2^${n + 1} = ${nextPower}`;
 
-    // Build proportional blocks inside the bar of total width 2^(n+1)
     barTrack.innerHTML = "";
     const terms = [];
 
@@ -823,13 +821,11 @@ In general, when you add up the first \(n\) powers of \(2\), you get
       const block = document.createElement("div");
       block.className = "block";
       block.style.width = `${pct}%`;
-      // Hide label if the slice becomes too narrow to read cleanly
       block.textContent = pct >= 5 ? val : "";
       block.title = `2^${i} = ${val}`;
       barTrack.appendChild(block);
     }
 
-    // Add the missing "1" gap at the right edge
     const missingPct = (1 / nextPower) * 100;
     const missingBlock = document.createElement("div");
     missingBlock.className = "block-missing";
@@ -838,11 +834,9 @@ In general, when you add up the first \(n\) powers of \(2\), you get
     missingBlock.title = "Missing 1 unit to reach 2^(n+1)";
     barTrack.appendChild(missingBlock);
 
-    // Update bottom equation breakdown
     eqTerms.textContent = `${terms.join(" + ")} = ${partialSum}`;
-    eqFormula.innerHTML = `2<sup>${n + 1}</sup> − 1 = <span>${partialSum}</span>`;
+    eqFormula.innerHTML = `2^${n + 1} &minus; 1 = <span>${partialSum}</span>`;
 
-    // Button states
     removeBtn.disabled = n === 0;
     resetBtn.disabled = n === 0;
     addBtn.disabled = n >= MAX_N;
