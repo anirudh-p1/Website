@@ -719,7 +719,7 @@ First, notice what happens when you cut of the sum at finite points.
 \end{aligned}
 \]
 
-They are all 1 less than a power of 2!
+They are all 1 less than a power of 2.
 
 In general, when you add up the first \(n\) powers of \(2\), you get
 
@@ -728,92 +728,170 @@ In general, when you add up the first \(n\) powers of \(2\), you get
 \]
 
 
-
-
-
-
-
-
-\[
-S=1+2+4+8+\cdots.
-\]
-
-Try the familiar shift-and-subtract move. If $S$ were an ordinary finite
-number, then $2S=2+4+8+\cdots$, so subtracting would give
-$S-2S=1$ and therefore $S=-1$. A sum of positive numbers equals a negative
-number? That is not a discovery yet. It is a warning that a familiar-looking
-algebra move has been used outside the rules that justify it.
-
-Try the move yourself, then switch to the alternating series. Watch how easily
-the same style of reasoning seems to produce another impossible answer.
-
 ```html interactive
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
-  .card { max-width: 720px; margin: auto; }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  select, button { border: 1px solid #D9D6CE; border-radius: 5px; background: white; color: #1E1E1E; padding: 9px 12px; font: inherit; }
-  button { cursor: pointer; background: #B45635; border-color: #B45635; color: white; }
-  button.secondary { background: white; color: #1E1E1E; border-color: #D9D6CE; }
-  .equation { min-height: 48px; margin: 15px 0 8px; padding: 12px; border-left: 3px solid #B45635; background: #F1EFE9; font: 17px/1.55 ui-monospace, monospace; overflow-wrap: anywhere; }
-  .terms, .note { color: #6B6963; font-size: 13px; }
-  .terms { margin-top: 12px; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+  
+  .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .sum-readout { font: 15px ui-monospace, monospace; color: #4A4843; }
+  .sum-readout strong { color: #B45635; font-size: 18px; }
+  
+  .buttons { display: flex; gap: 8px; }
+  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 14px; font: inherit; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
+  button:hover:not(:disabled) { background: #9A4629; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.secondary { background: #FAF9F6; color: #1E1E1E; border-color: #D9D6CE; }
+  button.secondary:hover:not(:disabled) { background: #F1EFE9; }
+
+  .visual-stage { background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 18px 16px; margin-bottom: 16px; }
+  .bar-label { display: flex; justify-content: space-between; font: 12px ui-monospace, monospace; color: #6B6963; margin-bottom: 6px; }
+  
+  .bar-track { display: flex; width: 100%; height: 42px; background: #F1EFE9; border-radius: 5px; overflow: hidden; border: 1px solid #E5E2DC; }
+  .block { display: flex; align-items: center; justify-content: center; height: 100%; font: 13px ui-monospace, monospace; font-weight: 600; color: #FFFFFF; background: #B45635; border-right: 1px solid rgba(255,255,255,0.35); transition: width 0.3s ease; overflow: hidden; white-space: nowrap; }
+  .block:nth-child(even) { background: #9E482A; }
+  .block-missing { display: flex; align-items: center; justify-content: center; height: 100%; font: 12px ui-monospace, monospace; font-weight: 600; color: #8A6218; background: repeating-linear-gradient(45deg, #FBF0D9, #FBF0D9 6px, #F5E1B5 6px, #F5E1B5 12px); border-left: 2px dashed #E6B566; transition: width 0.3s ease; overflow: hidden; white-space: nowrap; }
+
+  .equation-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: #FAF9F6; border: 1px solid #EAE7E0; border-radius: 6px; font: 14px ui-monospace, monospace; }
+  .eq-terms { color: #1E1E1E; }
+  .eq-formula { color: #6B6963; }
+  .eq-formula span { color: #B45635; font-weight: 600; }
 </style>
+
 <div class="card">
-  <div class="row">
-    <label for="series">Choose a series:</label>
-    <select id="series">
-      <option value="powers">1 + 2 + 4 + 8 + ...</option>
-      <option value="alternating">1 - 1 + 1 - 1 + ...</option>
-    </select>
-    <button id="step">Reveal next step</button>
-    <button id="reset" class="secondary">Start over</button>
+  <div class="header-row">
+    <div class="sum-readout">
+      Partial sum (n = <span id="nVal">0</span>): <strong id="sumVal">1</strong>
+    </div>
+    <div class="buttons">
+      <button id="removeBtn" class="secondary" disabled>Remove term</button>
+      <button id="addBtn">Add next power</button>
+      <button id="resetBtn" class="secondary" disabled>Reset</button>
+    </div>
   </div>
-  <div id="equation" class="equation" aria-live="polite">What happens if you shift the series by one term and subtract?</div>
-  <div id="terms" class="terms"></div>
-  <p class="note">These are formal manipulations to test your instincts, not yet valid sums.</p>
+
+  <div class="visual-stage">
+    <div class="bar-label">
+      <span>Sum of blocks: <strong id="sumLabel" style="color:#1E1E1E;">1</strong></span>
+      <span>Next power of 2: <strong id="targetLabel" style="color:#1E1E1E;">2¹ = 2</strong></span>
+    </div>
+    <div class="bar-track" id="barTrack"></div>
+  </div>
+
+  <div class="equation-box">
+    <div class="eq-terms" id="eqTerms">1 = 1</div>
+    <div class="eq-formula" id="eqFormula">2<sup>1</sup> − 1 = <span>1</span></div>
+  </div>
 </div>
+
 <script>
-  const series = document.querySelector("#series");
-  const equation = document.querySelector("#equation");
-  const terms = document.querySelector("#terms");
-  const step = document.querySelector("#step");
-  const paths = {
-    powers: [
-      "Let S = 1 + 2 + 4 + 8 + 16 + ...",
-      "Shift: 2S = 2 + 4 + 8 + 16 + ...",
-      "Subtract term-by-term: S - 2S = 1",
-      "So -S = 1, and the formal answer is S = -1."
-    ],
-    alternating: [
-      "Let A = 1 - 1 + 1 - 1 + 1 - ...",
-      "Shift: 1 - A = 1 - 1 + 1 - 1 + ...",
-      "The right side looks like A, so A = 1 - A",
-      "The formal answer is A = 1/2."
-    ]
-  };
-  let index = 0;
-  function partials() {
-    if (series.value === "powers") return "First partial sums: 1, 3, 7, 15, 31, ...";
-    return "First partial sums: 1, 0, 1, 0, 1, ...";
+  const nVal = document.querySelector("#nVal");
+  const sumVal = document.querySelector("#sumVal");
+  const sumLabel = document.querySelector("#sumLabel");
+  const targetLabel = document.querySelector("#targetLabel");
+  const barTrack = document.querySelector("#barTrack");
+  const eqTerms = document.querySelector("#eqTerms");
+  const eqFormula = document.querySelector("#eqFormula");
+
+  const addBtn = document.querySelector("#addBtn");
+  const removeBtn = document.querySelector("#removeBtn");
+  const resetBtn = document.querySelector("#resetBtn");
+
+  let n = 0; // Highest exponent included (0 means just 2^0 = 1)
+  const MAX_N = 6; // Goes up to 1 + 2 + 4 + 8 + 16 + 32 + 64 = 127
+
+  function render() {
+    const nextPower = Math.pow(2, n + 1);
+    const partialSum = nextPower - 1;
+
+    // Update top readouts
+    nVal.textContent = n;
+    sumVal.textContent = partialSum;
+    sumLabel.textContent = partialSum;
+    targetLabel.innerHTML = `2<sup>${n + 1}</sup> = ${nextPower}`;
+
+    // Build proportional blocks inside the bar of total width 2^(n+1)
+    barTrack.innerHTML = "";
+    const terms = [];
+
+    for (let i = 0; i <= n; i++) {
+      const val = Math.pow(2, i);
+      terms.push(val);
+      const pct = (val / nextPower) * 100;
+
+      const block = document.createElement("div");
+      block.className = "block";
+      block.style.width = `${pct}%`;
+      // Hide label if the slice becomes too narrow to read cleanly
+      block.textContent = pct >= 5 ? val : "";
+      block.title = `2^${i} = ${val}`;
+      barTrack.appendChild(block);
+    }
+
+    // Add the missing "1" gap at the right edge
+    const missingPct = (1 / nextPower) * 100;
+    const missingBlock = document.createElement("div");
+    missingBlock.className = "block-missing";
+    missingBlock.style.width = `${missingPct}%`;
+    missingBlock.textContent = missingPct >= 4.5 ? "+1" : "";
+    missingBlock.title = "Missing 1 unit to reach 2^(n+1)";
+    barTrack.appendChild(missingBlock);
+
+    // Update bottom equation breakdown
+    eqTerms.textContent = `${terms.join(" + ")} = ${partialSum}`;
+    eqFormula.innerHTML = `2<sup>${n + 1}</sup> − 1 = <span>${partialSum}</span>`;
+
+    // Button states
+    removeBtn.disabled = n === 0;
+    resetBtn.disabled = n === 0;
+    addBtn.disabled = n >= MAX_N;
   }
-  function reset() {
-    index = 0;
-    step.textContent = "Reveal next step";
-    equation.textContent = "What happens if you shift the series by one term and subtract?";
-    terms.textContent = partials();
-  }
-  series.addEventListener("change", reset);
-  document.querySelector("#reset").addEventListener("click", reset);
-  step.addEventListener("click", () => {
-    const path = paths[series.value];
-    if (index < path.length) equation.textContent = path[index++];
-    if (index === path.length) step.textContent = "All steps shown";
+
+  addBtn.addEventListener("click", () => {
+    if (n < MAX_N) {
+      n++;
+      render();
+    }
   });
-  reset();
+
+  removeBtn.addEventListener("click", () => {
+    if (n > 0) {
+      n--;
+      render();
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    n = 0;
+    render();
+  });
+
+  render();
 </script>
 ```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 In the real numbers, both series fail an important test: their terms do not get
 closer to zero. The first partial sums grow without bound; the alternating
