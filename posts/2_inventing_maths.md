@@ -111,7 +111,7 @@ One day, you are pondering the nature of distances between two objects, and you 
 
 As fond as maths as you are, you want to capture this paradoxical feeling with numbers.
 
-You start by placing to objects on a number line. The first at \(0\), and next at \(1\).
+You start by placing two objects on a number line. The first at \(0\), and next at \(1\).
 
 Now, you move the first object towards the second, such that with each step, the distance between them is cut in half.
 
@@ -681,7 +681,7 @@ Then, dividing both sides by \(1-p\), you get this nice formula.
 1 + p + p^2 + p^3 + \cdots = \frac{1}{1 - p}
 \]
 
-In this formula, the universe has offered a weird form of nonsense. Even thought the way you discovered it only makes sense for values of \(p\) between zero and one, the right hand side still makes sense for any other numbers, except maybe negative one. 
+In this formula, the universe has offered a weird form of nonsense. Even though the way you discovered it only makes sense for values of \(p\) between zero and one, the right hand side still makes sense for any other numbers, except maybe negative one. 
 
 For instance, plugging in negative one, the equation gives 
 
@@ -699,7 +699,7 @@ Plugging in two, the equation reads
 
 This doesn't even seem reasonable. 
 
-On the one hand, rigour would dictate that you ignore these, as the list of sums that you generate by cutting of the numbers at finite points doesn't approach anything. 
+On the one hand, rigour would dictate that you ignore these, as the list of sums that you generate by cutting off the numbers at finite points doesn't approach anything. 
 
 But you are a curious mathematician, not a robot, so you don't let the fact that something is not sensible stop you. 
 
