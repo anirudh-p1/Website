@@ -109,7 +109,7 @@ One day, you are pondering the nature of distances between two objects, and you 
 </script>
 ```
 
-As fond as maths as you are, you want to capture this paradoxical feeling with numbers.
+As fond of maths as you are, you want to capture this paradoxical feeling with numbers.
 
 You start by placing two objects on a number line. The first at \(0\), and next at \(1\).
 
