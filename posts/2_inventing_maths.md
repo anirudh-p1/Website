@@ -757,6 +757,7 @@ In general, when you add up the first \(n\) powers of \(2\), you get
   .eq-terms { color: #1E1E1E; }
   .eq-formula { color: #6B6963; }
   .eq-formula span { color: #B45635; font-weight: 600; }
+  sup { font-size: 0.72em; line-height: 0; }
 </style>
 
 <div class="card">
@@ -774,14 +775,14 @@ In general, when you add up the first \(n\) powers of \(2\), you get
   <div class="visual-stage">
     <div class="bar-label">
       <span>Sum of blocks: <strong id="sumLabel" style="color:#1E1E1E;">1</strong></span>
-      <span>Next power of 2: <strong id="targetLabel" style="color:#1E1E1E;">2^1 = 2</strong></span>
+      <span>Next power of 2: <strong id="targetLabel" style="color:#1E1E1E;">2<sup>1</sup> = 2</strong></span>
     </div>
     <div class="bar-track" id="barTrack"></div>
   </div>
 
   <div class="equation-box">
     <div class="eq-terms" id="eqTerms">1 = 1</div>
-    <div class="eq-formula" id="eqFormula">2^1 &minus; 1 = <span>1</span></div>
+    <div class="eq-formula" id="eqFormula">2<sup>1</sup> &minus; 1 = <span>1</span></div>
   </div>
 </div>
 
@@ -808,7 +809,7 @@ In general, when you add up the first \(n\) powers of \(2\), you get
     nVal.textContent = n;
     sumVal.textContent = partialSum;
     sumLabel.textContent = partialSum;
-    targetLabel.textContent = `2^${n + 1} = ${nextPower}`;
+    targetLabel.innerHTML = `2<sup>${n + 1}</sup> = ${nextPower}`;
 
     barTrack.innerHTML = "";
     const terms = [];
@@ -835,7 +836,7 @@ In general, when you add up the first \(n\) powers of \(2\), you get
     barTrack.appendChild(missingBlock);
 
     eqTerms.textContent = `${terms.join(" + ")} = ${partialSum}`;
-    eqFormula.innerHTML = `2^${n + 1} &minus; 1 = <span>${partialSum}</span>`;
+    eqFormula.innerHTML = `2<sup>${n + 1}</sup> &minus; 1 = <span>${partialSum}</span>`;
 
     removeBtn.disabled = n === 0;
     resetBtn.disabled = n === 0;
