@@ -1004,8 +1004,8 @@ With enough time and a bit of luck, you might think to organise your numbers int
   .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
 
   .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .depth-readout { font: 14px ui-monospace, monospace; color: #4A4843; }
-  .depth-readout strong { color: #B45635; font-size: 16px; }
+  .status { font: 14px ui-monospace, monospace; color: #4A4843; }
+  .status strong { color: #B45635; font-size: 16px; }
 
   .buttons { display: flex; gap: 8px; }
   button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 14px; font: inherit; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
@@ -1014,30 +1014,39 @@ With enough time and a bit of luck, you might think to organise your numbers int
   button.secondary { background: #FAF9F6; color: #1E1E1E; border-color: #D9D6CE; }
   button.secondary:hover:not(:disabled) { background: #F1EFE9; }
 
-  .stage { background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 14px; }
+  .stage { background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 16px; overflow-x: auto; }
 
-  .room { display: flex; flex-wrap: wrap; gap: 10px; border: 1.5px solid #D9D6CE; border-radius: 6px; padding: 10px; background: #FFFFFF; transition: all 0.2s ease; flex: 1; min-width: 130px; }
-  .room.level-1 { background: #FAF9F6; border-color: #C7C2B8; }
-  .room.level-2 { background: #F5F2EB; border-color: #B4ACA0; }
-  .room.level-3 { background: #EFECE3; border-color: #9E9587; padding: 8px; gap: 6px; justify-content: center; }
-  .room.highlighted { border-color: #B45635; box-shadow: inset 0 0 0 1px #B45635; }
+  .nest-box { border: 1.5px solid #D9D6CE; border-radius: 7px; padding: 12px 14px; background: #FFFFFF; transition: all 0.2s ease; }
+  .nest-box.depth-1 { background: #FAF9F6; border-color: #C9C4BA; }
+  .nest-box.depth-2 { background: #F5F2EB; border-color: #B8B0A4; }
+  .nest-box.depth-3 { background: #EFECE3; border-color: #A69D8E; }
+  .nest-box.depth-4 { background: #E9E4D8; border-color: #948A7A; }
+  .nest-box.active-room { border-color: #B45635; box-shadow: 0 0 0 1.5px rgba(180, 86, 53, 0.25); }
 
-  .room-header { width: 100%; font: 11px ui-monospace, monospace; color: #6B6963; margin-bottom: 2px; display: flex; justify-content: space-between; }
+  .nest-header { display: flex; justify-content: space-between; align-items: center; font: 12px ui-monospace, monospace; color: #6B6963; margin-bottom: 10px; }
+  .nest-box.active-room > .nest-header { color: #B45635; font-weight: 600; }
 
-  .num-chip { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 5px; border: 1px solid #D9D6CE; background: #FFFFFF; font: 13.5px ui-monospace, monospace; font-weight: 600; color: #1E1E1E; cursor: pointer; transition: all 0.15s ease; user-select: none; }
-  .num-chip:hover { border-color: #B45635; color: #B45635; }
-  .num-chip.is-power { border-color: #E6B566; background: #FBF0D9; color: #7A5410; }
-  .num-chip.selected { background: #B45635; border-color: #B45635; color: #FFFFFF; transform: scale(1.06); }
+  .nest-row { display: flex; align-items: stretch; gap: 12px; }
+  .left-behind { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; padding: 8px 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.75); border: 1px dashed #C9C4BA; }
+  
+  .chip { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 36px; padding: 0 10px; border-radius: 5px; font: 14px ui-monospace, monospace; font-weight: 700; }
+  .chip-zero { background: #1E1E1E; color: #FFFFFF; }
+  .chip-power { background: #B45635; color: #FFFFFF; }
+  .chip-outside { background: #FBF0D9; border: 1px solid #E6B566; color: #7A5410; }
+  .chip-dots { background: transparent; color: #6B6963; font-weight: 600; padding: 0 4px; }
+
+  .inner-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 2px; }
 </style>
 
 <div class="card">
   <div class="top-bar">
-    <div class="depth-readout">
-      Subdivision level: <strong id="depthLabel">0 (All numbers)</strong>
+    <div class="status">
+      Current focus: <strong id="focusLabel">All powers of 2</strong>
     </div>
     <div class="buttons">
-      <button id="mergeBtn" class="secondary" disabled>Merge</button>
-      <button id="splitBtn">Split rooms</button>
+      <button id="outBtn" class="secondary" disabled>Step out</button>
+      <button id="inBtn">Enter subroom</button>
+      <button id="resetBtn" class="secondary" disabled>Reset</button>
     </div>
   </div>
 
@@ -1046,91 +1055,112 @@ With enough time and a bit of luck, you might think to organise your numbers int
 
 <script>
   const stage = document.querySelector("#stage");
-  const depthLabel = document.querySelector("#depthLabel");
-  const splitBtn = document.querySelector("#splitBtn");
-  const mergeBtn = document.querySelector("#mergeBtn");
+  const focusLabel = document.querySelector("#focusLabel");
+  const inBtn = document.querySelector("#inBtn");
+  const outBtn = document.querySelector("#outBtn");
+  const resetBtn = document.querySelector("#resetBtn");
 
-  const NUMBERS = Array.from({ length: 16 }, (_, i) => i);
-  const POWERS_OF_TWO = new Set([1, 2, 4, 8]);
-  const LABELS = [
-    "0 (All integers)",
-    "1 (Rooms: mod 2)",
-    "2 (Subrooms: mod 4)",
-    "3 (Sub-subrooms: mod 8)"
+  // Level 0 = outer universe (contains 1 and the first room)
+  // Level 1 = Room (contains 0 and powers > 1: 2, 4, 8, 16, 32...)
+  // Level 2 = Subroom (contains 0 and powers > 2: 4, 8, 16, 32...)
+  // Level 3 = Sub-subroom (contains 0 and powers > 4: 8, 16, 32...)
+  // Level 4 = Sub-sub-subroom (contains 0 and powers > 8: 16, 32...)
+  let activeLevel = 1;
+  const MAX_LEVEL = 4;
+
+  const ROOM_NAMES = [
+    "All numbers",
+    "Room (powers > 1)",
+    "Subroom (powers > 2)",
+    "Sub-subroom (powers > 4)",
+    "Sub-sub-subroom (powers > 8)"
   ];
 
-  let depth = 0;
-  let selectedNum = 0;
+  function createChip(text, cls) {
+    const el = document.createElement("span");
+    el.className = `chip ${cls}`;
+    el.textContent = text;
+    return el;
+  }
 
-  function buildRoom(nums, level, remainder, mod) {
+  function buildNested(level) {
     const box = document.createElement("div");
-    box.className = `room level-${level}`;
-
-    // Highlight every nested room that contains the currently selected number
-    if (level > 0 && nums.includes(selectedNum)) {
-      box.classList.add("highlighted");
+    box.className = `nest-box depth-${level}`;
+    if (level === activeLevel) {
+      box.classList.add("active-room");
     }
 
-    if (level > 0) {
-      const header = document.createElement("div");
-      header.className = "room-header";
-      header.textContent = level === 1
-        ? (remainder === 0 ? "Even" : "Odd")
-        : `rem ${remainder} (mod ${mod})`;
-      box.appendChild(header);
-    }
+    const header = document.createElement("div");
+    header.className = "nest-header";
+    const cutoff = level === 0 ? 0 : Math.pow(2, level - 1);
+    header.innerHTML = level === 0
+      ? "<span>All numbers</span><span></span>"
+      : `<span>${ROOM_NAMES[level]}</span><span>divisible by ${Math.pow(2, level)}</span>`;
+    box.appendChild(header);
 
-    if (level < depth) {
-      const nextMod = mod * 2;
-      const groupA = nums.filter(n => n % nextMod === remainder);
-      const groupB = nums.filter(n => n % nextMod === remainder + mod);
+    const row = document.createElement("div");
+    row.className = "nest-row";
 
-      box.appendChild(buildRoom(groupA, level + 1, remainder, nextMod));
-      box.appendChild(buildRoom(groupB, level + 1, remainder + mod, nextMod));
+    // Left side: the power of 2 that is in this room, but NOT in the next subroom
+    const left = document.createElement("div");
+    left.className = "left-behind";
+    const leftVal = Math.pow(2, level);
+    left.appendChild(createChip(leftVal, level < activeLevel ? "chip-outside" : "chip-power"));
+    row.appendChild(left);
+
+    // Right side: either recurse into the next subroom, or show 0 + remaining powers
+    if (level < activeLevel) {
+      row.appendChild(buildNested(level + 1));
     } else {
-      nums.forEach(n => {
-        const chip = document.createElement("div");
-        chip.className = "num-chip";
-        if (POWERS_OF_TWO.has(n)) chip.classList.add("is-power");
-        if (n === selectedNum) chip.classList.add("selected");
-        chip.textContent = n;
-        chip.title = POWERS_OF_TWO.has(n) ? `${n} (Power of 2)` : `${n}`;
-        chip.addEventListener("click", (e) => {
-          e.stopPropagation();
-          selectedNum = n;
-          render();
-        });
-        box.appendChild(chip);
-      });
+      const inner = document.createElement("div");
+      inner.className = "inner-list";
+      inner.appendChild(createChip("0", "chip-zero"));
+
+      // Show next 4 powers of 2 sharing this room with 0
+      for (let k = level + 1; k <= level + 4; k++) {
+        inner.appendChild(createChip(Math.pow(2, k), "chip-power"));
+      }
+      inner.appendChild(createChip("...", "chip-dots"));
+      row.appendChild(inner);
     }
 
+    box.appendChild(row);
     return box;
   }
 
   function render() {
-    depthLabel.textContent = LABELS[depth];
+    focusLabel.textContent = ROOM_NAMES[activeLevel];
     stage.innerHTML = "";
-    stage.appendChild(buildRoom(NUMBERS, 0, 0, 1));
+    stage.appendChild(buildNested(0));
 
-    mergeBtn.disabled = depth === 0;
-    splitBtn.disabled = depth === 3;
+    outBtn.disabled = activeLevel === 0;
+    resetBtn.disabled = activeLevel === 1;
+    inBtn.disabled = activeLevel >= MAX_LEVEL;
   }
 
-  splitBtn.addEventListener("click", () => {
-    if (depth < 3) {
-      depth++;
+  inBtn.addEventListener("click", () => {
+    if (activeLevel < MAX_LEVEL) {
+      activeLevel++;
       render();
     }
   });
 
-  mergeBtn.addEventListener("click", () => {
-    if (depth > 0) {
-      depth--;
+  outBtn.addEventListener("click", () => {
+    if (activeLevel > 0) {
+      activeLevel--;
       render();
     }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    activeLevel = 1;
+    render();
   });
 
   render();
 </script>
 ```
+
+You can think of zero as being in the same 'room' as all the powers of two greater than one. Then as being in the same subroom as all powers of two greater than two, and being in the same sub-subroom as powers of two greater than four, and so on, with infinitely many smaller and smaller rooms.
+
 
