@@ -1549,7 +1549,192 @@ If you have the idea that the only thing which should matter in determining the 
 
 ```
 
+```html interactive
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
 
+  .progress-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font: 13px ui-monospace, monospace; color: #6B6963; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #E5E2DC; transition: background 0.2s ease; }
+  .dot.active { background: #B45635; }
+  .dot.done { background: #1E1E1E; }
+
+  .question-text { font-size: 16.5px; font-weight: 600; color: #1E1E1E; margin-bottom: 16px; line-height: 1.45; }
+  .math-inline { font-family: ui-monospace, monospace; background: #FAF9F6; border: 1px solid #EAE7E0; padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+
+  .options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+  .option-btn { text-align: left; width: 100%; border: 1.5px solid #D9D6CE; border-radius: 6px; background: #FDFCFB; color: #1E1E1E; padding: 11px 14px; font: 14.5px system-ui, sans-serif; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; gap: 10px; }
+  .option-btn:hover:not(:disabled) { border-color: #B45635; background: #FAF9F6; }
+  .option-btn:disabled { cursor: default; }
+
+  .opt-key { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 4px; background: #EFECE3; font: 12.5px ui-monospace, monospace; font-weight: 700; color: #4A4843; flex-shrink: 0; }
+
+  .option-btn.correct { border-color: #2E6F40; background: #EFF7F1; color: #1E1E1E; }
+  .option-btn.correct .opt-key { background: #2E6F40; color: #FFFFFF; }
+
+  .option-btn.wrong { border-color: #B45635; background: #FDF0EC; color: #1E1E1E; }
+  .option-btn.wrong .opt-key { background: #B45635; color: #FFFFFF; }
+
+  .feedback { display: none; padding: 12px 14px; border-radius: 6px; background: #FAF9F6; border: 1px solid #E5E2DC; font-size: 14px; color: #3A3834; margin-bottom: 16px; line-height: 1.5; }
+  .feedback.visible { display: block; }
+  .feedback strong { color: #1E1E1E; }
+
+  .footer-bar { display: flex; justify-content: flex-end; gap: 8px; }
+  button.nav-btn { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: #FFFFFF; padding: 8px 16px; font: 14px system-ui, sans-serif; font-weight: 600; cursor: pointer; transition: background 0.15s ease; }
+  button.nav-btn:hover:not(:disabled) { background: #9A4629; }
+  button.nav-btn:disabled { opacity: 0.4; cursor: default; }
+  button.secondary { background: #FAF9F6; color: #1E1E1E; border-color: #D9D6CE; }
+  button.secondary:hover { background: #F1EFE9; }
+</style>
+
+<div class="card">
+  <div class="progress-bar">
+    <span id="stepText">Question 1 of 3</span>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="question-text" id="questionText"></div>
+  <div class="options" id="optionsBox"></div>
+  <div class="feedback" id="feedbackBox"></div>
+
+  <div class="footer-bar">
+    <button class="nav-btn secondary" id="restartBtn" style="display:none;">Try again</button>
+    <button class="nav-btn" id="nextBtn" disabled>Next question</button>
+  </div>
+</div>
+
+<script>
+  const QUESTIONS = [
+    {
+      q: "Using arithmetic, which room must <span class='math-inline'>1/3</span> fall into?",
+      options: [
+        "The same large room as odd numbers (1, 3, &minus;1...)",
+        "The same large room as even numbers (0, 2, 4...)",
+        "Outside all integer rooms, since it is a fraction"
+      ],
+      correct: 0,
+      explanation: "<strong>Spot on!</strong> Because <span class='math-inline'>1/3 + 1/3 + 1/3 = 1</span>, and adding three even numbers could only ever give an even number, <span class='math-inline'>1/3</span> must live in the odd room! Even better: <span class='math-inline'>1/3 &minus; (&minus;1) = 4/3</span> (divisible by 4), so <span class='math-inline'>1/3</span> sits in the exact same subroom as <span class='math-inline'>&minus;1</span> and <span class='math-inline'>3</span>."
+    },
+    {
+      q: "What about <span class='math-inline'>1/2</span>? If multiplying by 2 moves numbers into a <em>smaller</em> room, where does <span class='math-inline'>1/2</span> live?",
+      options: [
+        "In the smallest subroom right next to 0",
+        "In a larger outer room surrounding all the integers",
+        "In the exact same subroom as 1 and 3"
+      ],
+      correct: 1,
+      explanation: "<strong>Exactly right!</strong> Multiplying any number by <span class='math-inline'>2</span> steps it one level <em>deeper</em> into a smaller room. Since <span class='math-inline'>2 &times; (1/2) = 1</span> (which is in the outermost integer room), <span class='math-inline'>1/2</span> must sit one tier <em>outside</em> all integers—at a distance of <span class='math-inline'>2</span> from <span class='math-inline'>0</span>!"
+    },
+    {
+      q: "Suppose <span class='math-inline'>a</span> and <span class='math-inline'>b</span> share a Subroom (<span class='math-inline'>dist = 1/4</span>), and <span class='math-inline'>b</span> and <span class='math-inline'>c</span> share a Sub-subroom (<span class='math-inline'>dist = 1/8</span>). What is <span class='math-inline'>dist(a, c)</span>?",
+      options: [
+        "At most 1/4 + 1/8 = 3/8",
+        "Exactly 1/4 (the larger of the two distances)",
+        "Exactly 1/8 (the smaller of the two distances)"
+      ],
+      correct: 1,
+      explanation: "<strong>Yes!</strong> Rooms are strictly nested: every Sub-subroom sits completely inside a Subroom. Because <span class='math-inline'>b</span> and <span class='math-inline'>c</span> share a Sub-subroom, they automatically share the Subroom containing <span class='math-inline'>a</span>—meaning <span class='math-inline'>dist(a, c) &le; max(dist(a, b), dist(b, c))</span>, an even stronger version of the triangle inequality!"
+    }
+  ];
+
+  const stepText = document.querySelector("#stepText");
+  const dotsBox = document.querySelector("#dots");
+  const questionText = document.querySelector("#questionText");
+  const optionsBox = document.querySelector("#optionsBox");
+  const feedbackBox = document.querySelector("#feedbackBox");
+  const nextBtn = document.querySelector("#nextBtn");
+  const restartBtn = document.querySelector("#restartBtn");
+
+  let currentIdx = 0;
+  let answered = false;
+
+  function renderDots() {
+    dotsBox.innerHTML = "";
+    QUESTIONS.forEach((_, idx) => {
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      if (idx < currentIdx) dot.classList.add("done");
+      if (idx === currentIdx) dot.classList.add("active");
+      dotsBox.appendChild(dot);
+    });
+  }
+
+  function renderQuestion() {
+    answered = false;
+    const item = QUESTIONS[currentIdx];
+
+    stepText.textContent = `Question ${currentIdx + 1} of ${QUESTIONS.length}`;
+    renderDots();
+
+    questionText.innerHTML = item.q;
+    feedbackBox.classList.remove("visible");
+    feedbackBox.innerHTML = "";
+    nextBtn.disabled = true;
+    nextBtn.style.display = "inline-block";
+    nextBtn.textContent = currentIdx === QUESTIONS.length - 1 ? "Finish" : "Next question";
+    restartBtn.style.display = "none";
+
+    optionsBox.innerHTML = "";
+    const letters = ["A", "B", "C"];
+
+    item.options.forEach((optText, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.innerHTML = `<span class="opt-key">${letters[idx]}</span><span>${optText}</span>`;
+
+      btn.addEventListener("click", () => {
+        if (answered) return;
+        answered = true;
+
+        const allBtns = optionsBox.querySelectorAll(".option-btn");
+        allBtns.forEach(b => b.disabled = true);
+
+        if (idx === item.correct) {
+          btn.classList.add("correct");
+        } else {
+          btn.classList.add("wrong");
+          allBtns[item.correct].classList.add("correct");
+        }
+
+        feedbackBox.innerHTML = item.explanation;
+        feedbackBox.classList.add("visible");
+        nextBtn.disabled = false;
+      });
+
+      optionsBox.appendChild(btn);
+    });
+  }
+
+  nextBtn.addEventListener("click", () => {
+    if (currentIdx < QUESTIONS.length - 1) {
+      currentIdx++;
+      renderQuestion();
+    } else {
+      // Completed state
+      stepText.textContent = "Completed";
+      dotsBox.querySelectorAll(".dot").forEach(d => {
+        d.classList.remove("active");
+        d.classList.add("done");
+      });
+      questionText.textContent = "You've uncovered the core structure of the 2-adic numbers!";
+      optionsBox.innerHTML = "";
+      feedbackBox.innerHTML = "Because rooms are strictly nested, any two rooms either don't overlap at all or one sits completely inside the other—which guarantees the triangle inequality always holds, and lets fractions like <span class='math-inline'>1/3</span> live right alongside the integers.";
+      feedbackBox.classList.add("visible");
+      nextBtn.style.display = "none";
+      restartBtn.style.display = "inline-block";
+    }
+  });
+
+  restartBtn.addEventListener("click", () => {
+    currentIdx = 0;
+    renderQuestion();
+  });
+
+  renderQuestion();
+</script>
+```
 
 
 
