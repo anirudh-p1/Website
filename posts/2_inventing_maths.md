@@ -1579,7 +1579,8 @@ If you have the idea that the only thing which should matter in determining the 
 
   .feedback { display: none; padding: 12px 14px; border-radius: 6px; background: #FAF9F6; border: 1px solid #E5E2DC; font-size: 14px; color: #3A3834; margin-bottom: 16px; line-height: 1.5; }
   .feedback.visible { display: block; }
-  .feedback strong { color: #1E1E1E; }
+  .feedback strong.status-ok { color: #2E6F40; }
+  .feedback strong.status-no { color: #B45635; }
 
   .footer-bar { display: flex; justify-content: flex-end; gap: 8px; }
   button.nav-btn { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: #FFFFFF; padding: 8px 16px; font: 14px system-ui, sans-serif; font-weight: 600; cursor: pointer; transition: background 0.15s ease; }
@@ -1615,7 +1616,7 @@ If you have the idea that the only thing which should matter in determining the 
         "Outside all integer rooms, since it is a fraction"
       ],
       correct: 0,
-      explanation: "<strong>Spot on!</strong> Because <span class='math-inline'>1/3 + 1/3 + 1/3 = 1</span>, and adding three even numbers could only ever give an even number, <span class='math-inline'>1/3</span> must live in the odd room! Even better: <span class='math-inline'>1/3 &minus; (&minus;1) = 4/3</span> (divisible by 4), so <span class='math-inline'>1/3</span> sits in the exact same subroom as <span class='math-inline'>&minus;1</span> and <span class='math-inline'>3</span>."
+      explanation: "Because <span class='math-inline'>1/3 + 1/3 + 1/3 = 1</span>, and adding three even numbers could only ever give an even number, <span class='math-inline'>1/3</span> must live in the odd room! Even better: <span class='math-inline'>1/3 &minus; (&minus;1) = 4/3</span> (divisible by 4), so <span class='math-inline'>1/3</span> sits in the exact same subroom as <span class='math-inline'>&minus;1</span> and <span class='math-inline'>3</span>."
     },
     {
       q: "What about <span class='math-inline'>1/2</span>? If multiplying by 2 moves numbers into a <em>smaller</em> room, where does <span class='math-inline'>1/2</span> live?",
@@ -1625,7 +1626,7 @@ If you have the idea that the only thing which should matter in determining the 
         "In the exact same subroom as 1 and 3"
       ],
       correct: 1,
-      explanation: "<strong>Exactly right!</strong> Multiplying any number by <span class='math-inline'>2</span> steps it one level <em>deeper</em> into a smaller room. Since <span class='math-inline'>2 &times; (1/2) = 1</span> (which is in the outermost integer room), <span class='math-inline'>1/2</span> must sit one tier <em>outside</em> all integers—at a distance of <span class='math-inline'>2</span> from <span class='math-inline'>0</span>!"
+      explanation: "Multiplying any number by <span class='math-inline'>2</span> steps it one level <em>deeper</em> into a smaller room. Since <span class='math-inline'>2 &times; (1/2) = 1</span> (which is in the outermost integer room), <span class='math-inline'>1/2</span> must sit one tier <em>outside</em> all integers &mdash; at a distance of <span class='math-inline'>2</span> from <span class='math-inline'>0</span>!"
     },
     {
       q: "Suppose <span class='math-inline'>a</span> and <span class='math-inline'>b</span> share a Subroom (<span class='math-inline'>dist = 1/4</span>), and <span class='math-inline'>b</span> and <span class='math-inline'>c</span> share a Sub-subroom (<span class='math-inline'>dist = 1/8</span>). What is <span class='math-inline'>dist(a, c)</span>?",
@@ -1635,7 +1636,7 @@ If you have the idea that the only thing which should matter in determining the 
         "Exactly 1/8 (the smaller of the two distances)"
       ],
       correct: 1,
-      explanation: "<strong>Yes!</strong> Rooms are strictly nested: every Sub-subroom sits completely inside a Subroom. Because <span class='math-inline'>b</span> and <span class='math-inline'>c</span> share a Sub-subroom, they automatically share the Subroom containing <span class='math-inline'>a</span>—meaning <span class='math-inline'>dist(a, c) &le; max(dist(a, b), dist(b, c))</span>, an even stronger version of the triangle inequality!"
+      explanation: "Rooms are strictly nested: every Sub-subroom sits completely inside a Subroom. Because <span class='math-inline'>b</span> and <span class='math-inline'>c</span> share a Sub-subroom, they automatically share the Subroom containing <span class='math-inline'>a</span> &mdash; meaning <span class='math-inline'>dist(a, c) &le; max(dist(a, b), dist(b, c))</span>, an even stronger version of the triangle inequality!"
     }
   ];
 
@@ -1691,14 +1692,19 @@ If you have the idea that the only thing which should matter in determining the 
         const allBtns = optionsBox.querySelectorAll(".option-btn");
         allBtns.forEach(b => b.disabled = true);
 
-        if (idx === item.correct) {
+        const isRight = idx === item.correct;
+        if (isRight) {
           btn.classList.add("correct");
         } else {
           btn.classList.add("wrong");
           allBtns[item.correct].classList.add("correct");
         }
 
-        feedbackBox.innerHTML = item.explanation;
+        const prefix = isRight
+          ? "<strong class='status-ok'>Correct!</strong> "
+          : "<strong class='status-no'>Not quite &mdash;</strong> ";
+
+        feedbackBox.innerHTML = prefix + item.explanation;
         feedbackBox.classList.add("visible");
         nextBtn.disabled = false;
       });
@@ -1712,7 +1718,6 @@ If you have the idea that the only thing which should matter in determining the 
       currentIdx++;
       renderQuestion();
     } else {
-      // Completed state
       stepText.textContent = "Completed";
       dotsBox.querySelectorAll(".dot").forEach(d => {
         d.classList.remove("active");
@@ -1720,7 +1725,7 @@ If you have the idea that the only thing which should matter in determining the 
       });
       questionText.textContent = "You've uncovered the core structure of the 2-adic numbers!";
       optionsBox.innerHTML = "";
-      feedbackBox.innerHTML = "Because rooms are strictly nested, any two rooms either don't overlap at all or one sits completely inside the other—which guarantees the triangle inequality always holds, and lets fractions like <span class='math-inline'>1/3</span> live right alongside the integers.";
+      feedbackBox.innerHTML = "Because rooms are strictly nested, any two rooms either don't overlap at all or one sits completely inside the other &mdash; which guarantees the triangle inequality always holds, and lets fractions like <span class='math-inline'>1/3</span> live right alongside the integers.";
       feedbackBox.classList.add("visible");
       nextBtn.style.display = "none";
       restartBtn.style.display = "inline-block";
