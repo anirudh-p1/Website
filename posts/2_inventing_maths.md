@@ -988,8 +988,149 @@ You could come up with a completely random idea of distance, but if you want to 
 For example, the distance between two numbers shouldn't change if you shift them both by the same amount. So zero and four should be the same distance away as one and five, even if that same distance is something other than four as we are used to.
 
 \[
-dist(A,B) = dist(A + x, B + x) \text{for all} \; x
+dist(A,B) = dist(A + x, B + x) \; \text{for all} \; x
 \]
 
+Let's call this property 'Shift Invariance'
 
+There are other properties you want your notion of distance to have as well, like the triangle inequality, but before we worry about those, let's start thinking about an idea of distance that could make powers of two approach zero, and that has shift invariance.
+
+With enough time and a bit of luck, you might think to organise your numbers into rooms, subrooms, sub-subrooms and so on.
+
+```html interactive
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+
+  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .depth-readout { font: 14px ui-monospace, monospace; color: #4A4843; }
+  .depth-readout strong { color: #B45635; font-size: 16px; }
+
+  .buttons { display: flex; gap: 8px; }
+  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: white; padding: 8px 14px; font: inherit; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
+  button:hover:not(:disabled) { background: #9A4629; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.secondary { background: #FAF9F6; color: #1E1E1E; border-color: #D9D6CE; }
+  button.secondary:hover:not(:disabled) { background: #F1EFE9; }
+
+  .stage { background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 14px; }
+
+  .room { display: flex; flex-wrap: wrap; gap: 10px; border: 1.5px solid #D9D6CE; border-radius: 6px; padding: 10px; background: #FFFFFF; transition: all 0.2s ease; flex: 1; min-width: 130px; }
+  .room.level-1 { background: #FAF9F6; border-color: #C7C2B8; }
+  .room.level-2 { background: #F5F2EB; border-color: #B4ACA0; }
+  .room.level-3 { background: #EFECE3; border-color: #9E9587; padding: 8px; gap: 6px; justify-content: center; }
+  .room.highlighted { border-color: #B45635; box-shadow: inset 0 0 0 1px #B45635; }
+
+  .room-header { width: 100%; font: 11px ui-monospace, monospace; color: #6B6963; margin-bottom: 2px; display: flex; justify-content: space-between; }
+
+  .num-chip { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 5px; border: 1px solid #D9D6CE; background: #FFFFFF; font: 13.5px ui-monospace, monospace; font-weight: 600; color: #1E1E1E; cursor: pointer; transition: all 0.15s ease; user-select: none; }
+  .num-chip:hover { border-color: #B45635; color: #B45635; }
+  .num-chip.is-power { border-color: #E6B566; background: #FBF0D9; color: #7A5410; }
+  .num-chip.selected { background: #B45635; border-color: #B45635; color: #FFFFFF; transform: scale(1.06); }
+</style>
+
+<div class="card">
+  <div class="top-bar">
+    <div class="depth-readout">
+      Subdivision level: <strong id="depthLabel">0 (All numbers)</strong>
+    </div>
+    <div class="buttons">
+      <button id="mergeBtn" class="secondary" disabled>Merge</button>
+      <button id="splitBtn">Split rooms</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+  const stage = document.querySelector("#stage");
+  const depthLabel = document.querySelector("#depthLabel");
+  const splitBtn = document.querySelector("#splitBtn");
+  const mergeBtn = document.querySelector("#mergeBtn");
+
+  const NUMBERS = Array.from({ length: 16 }, (_, i) => i);
+  const POWERS_OF_TWO = new Set([1, 2, 4, 8]);
+  const LABELS = [
+    "0 (All integers)",
+    "1 (Rooms: mod 2)",
+    "2 (Subrooms: mod 4)",
+    "3 (Sub-subrooms: mod 8)"
+  ];
+
+  let depth = 0;
+  let selectedNum = 0;
+
+  function buildRoom(nums, level, remainder, mod) {
+    const box = document.createElement("div");
+    box.className = `room level-${level}`;
+
+    // Highlight every nested room that contains the currently selected number
+    if (level > 0 && nums.includes(selectedNum)) {
+      box.classList.add("highlighted");
+    }
+
+    if (level > 0) {
+      const header = document.createElement("div");
+      header.className = "room-header";
+      header.textContent = level === 1
+        ? (remainder === 0 ? "Even" : "Odd")
+        : `rem ${remainder} (mod ${mod})`;
+      box.appendChild(header);
+    }
+
+    if (level < depth) {
+      const nextMod = mod * 2;
+      const groupA = nums.filter(n => n % nextMod === remainder);
+      const groupB = nums.filter(n => n % nextMod === remainder + mod);
+
+      box.appendChild(buildRoom(groupA, level + 1, remainder, nextMod));
+      box.appendChild(buildRoom(groupB, level + 1, remainder + mod, nextMod));
+    } else {
+      nums.forEach(n => {
+        const chip = document.createElement("div");
+        chip.className = "num-chip";
+        if (POWERS_OF_TWO.has(n)) chip.classList.add("is-power");
+        if (n === selectedNum) chip.classList.add("selected");
+        chip.textContent = n;
+        chip.title = POWERS_OF_TWO.has(n) ? `${n} (Power of 2)` : `${n}`;
+        chip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedNum = n;
+          render();
+        });
+        box.appendChild(chip);
+      });
+    }
+
+    return box;
+  }
+
+  function render() {
+    depthLabel.textContent = LABELS[depth];
+    stage.innerHTML = "";
+    stage.appendChild(buildRoom(NUMBERS, 0, 0, 1));
+
+    mergeBtn.disabled = depth === 0;
+    splitBtn.disabled = depth === 3;
+  }
+
+  splitBtn.addEventListener("click", () => {
+    if (depth < 3) {
+      depth++;
+      render();
+    }
+  });
+
+  mergeBtn.addEventListener("click", () => {
+    if (depth > 0) {
+      depth--;
+      render();
+    }
+  });
+
+  render();
+</script>
+```
 
