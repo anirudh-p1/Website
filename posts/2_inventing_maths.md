@@ -1402,4 +1402,160 @@ For example, negative one has to be in the same room as one, in the same subroom
 </script>
 ```
 
+So, how do you turn this general idea of closeness based on relative rooms and subrooms into an actual distance function?
+
+If you have the idea that the only thing which should matter in determining the distance between two objects is the size of the smallest room they share, you might come up with the following:
+
+1) Any numbers lying in different large rooms are a distance one away from each other.
+2) Those in the same large room, but not in the same subroom are a distance one half away from each other.
+3) Those that are in the same subroom, but not in the same sub-subroom, are a distance one quarter away from each other.
+4) And you continue like this, using the reciprocals of larger and larger powers of two to indicate closeness.
+
+```html interactive
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+
+  .display-box { text-align: center; padding: 14px 16px; background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; margin-bottom: 16px; font: 19px ui-monospace, monospace; color: #1E1E1E; }
+  .display-box strong { color: #B45635; font-size: 24px; }
+
+  .sliders { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .slider-row { display: flex; align-items: center; gap: 14px; }
+  .slider-label { width: 72px; font: 14px ui-monospace, monospace; font-weight: 600; color: #4A4843; }
+  .slider-label span { color: #1E1E1E; }
+  input[type="range"] { flex: 1; accent-color: #B45635; cursor: pointer; }
+  input[type="range"].dark { accent-color: #1E1E1E; }
+
+  .rooms-stack { display: flex; flex-direction: column; gap: 8px; background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 14px; }
+  .room-tier { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 5px; border: 1.5px solid #D9D6CE; background: #FFFFFF; font: 13.5px ui-monospace, monospace; color: #6B6963; transition: all 0.2s ease; }
+  .room-tier.shared { background: #FAF9F6; border-color: #B8B0A4; color: #1E1E1E; }
+  .room-tier.smallest-shared { background: #FBF0D9; border-color: #B45635; color: #1E1E1E; font-weight: 600; box-shadow: 0 0 0 1px #B45635; }
+
+  .tier-left { display: flex; align-items: center; gap: 10px; }
+  .dot-ind { width: 10px; height: 10px; border-radius: 50%; background: #D9D6CE; }
+  .room-tier.shared .dot-ind { background: #8E8A80; }
+  .room-tier.smallest-shared .dot-ind { background: #B45635; }
+
+  .tier-dist { font-weight: 700; padding: 2px 8px; border-radius: 4px; background: #F1EFE9; color: #6B6963; }
+  .room-tier.smallest-shared .tier-dist { background: #B45635; color: #FFFFFF; }
+</style>
+
+<div class="card">
+  <div class="display-box">
+    dist(<span id="dispA">-1</span>, <span id="dispB">7</span>) = <strong id="dispOut">1/8</strong>
+  </div>
+
+  <div class="sliders">
+    <div class="slider-row">
+      <div class="slider-label">a = <span id="valA">-1</span></div>
+      <input id="sliderA" class="dark" type="range" min="-8" max="31" value="-1">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label">b = <span id="valB">7</span></div>
+      <input id="sliderB" type="range" min="-8" max="31" value="7">
+    </div>
+  </div>
+
+  <div class="rooms-stack" id="roomsStack"></div>
+</div>
+
+<script>
+  const dispA = document.querySelector("#dispA");
+  const dispB = document.querySelector("#dispB");
+  const dispOut = document.querySelector("#dispOut");
+  const valA = document.querySelector("#valA");
+  const valB = document.querySelector("#valB");
+  const sliderA = document.querySelector("#sliderA");
+  const sliderB = document.querySelector("#sliderB");
+  const roomsStack = document.querySelector("#roomsStack");
+
+  const TIERS = [
+    { level: 0, mod: 1,  name: "All numbers",    distIfBroken: "1" },
+    { level: 1, mod: 2,  name: "Room",           distIfBroken: "1/2" },
+    { level: 2, mod: 4,  name: "Subroom",        distIfBroken: "1/4" },
+    { level: 3, mod: 8,  name: "Sub-subroom",    distIfBroken: "1/8" },
+    { level: 4, mod: 16, name: "Sub-sub-subroom",distIfBroken: "1/16" }
+  ];
+
+  function render() {
+    const a = Number(sliderA.value);
+    const b = Number(sliderB.value);
+    const diff = Math.abs(a - b);
+
+    valA.textContent = a;
+    valB.textContent = b;
+    dispA.textContent = a;
+    dispB.textContent = b;
+
+    // Find highest power of 2 dividing |a - b|
+    let k = 0;
+    if (diff === 0) {
+      k = 99;
+    } else {
+      let temp = diff;
+      while (temp % 2 === 0) {
+        k++;
+        temp /= 2;
+      }
+    }
+
+    dispOut.textContent = diff === 0 ? "0" : (k === 0 ? "1" : `1/${Math.pow(2, k)}`);
+
+    roomsStack.innerHTML = "";
+
+    TIERS.forEach((tier, idx) => {
+      const inSame = diff % tier.mod === 0;
+      const inNext = idx < TIERS.length - 1 ? (diff % TIERS[idx + 1].mod === 0) : false;
+      const isSmallest = inSame && !inNext && diff !== 0;
+
+      const row = document.createElement("div");
+      row.className = "room-tier";
+      if (inSame) row.classList.add("shared");
+      if (isSmallest || (diff === 0 && idx === TIERS.length - 1)) {
+        row.classList.add("smallest-shared");
+      }
+
+      // Indentation to visually show nested rooms
+      row.style.marginLeft = `${idx * 14}px`;
+
+      const left = document.createElement("div");
+      left.className = "tier-left";
+
+      const dot = document.createElement("span");
+      dot.className = "dot-ind";
+
+      const label = document.createElement("span");
+      label.textContent = tier.name;
+
+      left.appendChild(dot);
+      left.appendChild(label);
+
+      const right = document.createElement("span");
+      right.className = "tier-dist";
+      right.textContent = diff === 0 && idx === TIERS.length - 1 ? "0" : tier.distIfBroken;
+
+      row.appendChild(left);
+      row.appendChild(right);
+      roomsStack.appendChild(row);
+    });
+  }
+
+  sliderA.addEventListener("input", render);
+  sliderB.addEventListener("input", render);
+
+  render();
+</script>
+
+```
+
+
+
+
+
+
+Can you reason about where other rational numbers like a third, or one half should fall into? See if you can prove why this notion of distance satisfies many of the properties that we expect from a distance function, like the triangle inequality.
+
+This notion of distance is a perfectly legitimate one, called the 2-adic metric, and it falls into a general family of distance functions, called the p-adic metrics, where p stands for any prime number.
+
 
