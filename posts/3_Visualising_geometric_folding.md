@@ -54,8 +54,8 @@ This is called Dürer's Problem.
   </div>
   <div class="hint" id="dl-instruction">Drag a vertex to move it. The solid will be adjusted to remain convex.</div>
   <div class="tools">
-   <button id="dl-undo" class="secondary">↶ Undo</button>
-   <button id="dl-redo" class="secondary">↷ Redo</button>
+   <button id="dl-undo" class="secondary">Undo</button>
+   <button id="dl-redo" class="secondary">Redo</button>
    <button id="dl-reset" class="secondary">Reset solid</button>
   </div>
   <div class="stats" id="dl-stats"></div>
