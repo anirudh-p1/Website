@@ -1,4 +1,4 @@
 Geometric Folding Algorithms
-Simulations
+An interactive simulation
 
 
