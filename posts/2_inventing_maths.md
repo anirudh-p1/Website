@@ -1741,10 +1741,165 @@ If you have the idea that the only thing which should matter in determining the 
 ```
 
 
-
-
-Can you reason about where other rational numbers like a third, or one half should fall into? See if you can prove why this notion of distance satisfies many of the properties that we expect from a distance function, like the triangle inequality.
-
 This notion of distance is a perfectly legitimate one, called the 2-adic metric, and it falls into a general family of distance functions, called the p-adic metrics, where p stands for any prime number.
+
+These metrics give rise to a new type of number, neither real nor complex, and have become a central idea in modern number theory.
+
+Using the 2-adic metric, the fact that the sum of all powers of two equals negative one actually makes sense, because the numbers one, three, seven, etc genuinely approach negative one.
+
+\[
+1 + 2 + 4 + 8 + \cdots + 2^{n} + \cdots = -1
+\]
+
+This story doesn't accurately portray the historical trajectory of discoveries, but hopefully you can appreciate it is a good illustration of a recurring pattern in the discovery of math.
+
+First, nature hands you something ill defined or even nonsensical, then you define new concepts that make this discovery make sense. 
+
+And these new concepts tend to yield incredibly useful maths, which in turn broadens your mind about traditional useful notions.
+
+## Is maths invention or discovery?
+
+To answer the age-old question, is maths invention or discovery, hopefully you now see that the discovery of non-rigorous truths is what leads us to the construction of rigorous terms that are useful, opening the door for more fuzzy discoveries, continuing the cycle.
+
+```html interactive
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+
+  .cycle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 540px) { .cycle-grid { grid-template-columns: 1fr; } }
+
+  .node { border: 1.5px solid #D9D6CE; border-radius: 6px; padding: 12px 14px; background: #FDFCFB; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+  .node:hover { border-color: #B45635; background: #FAF9F6; }
+  .node.active { border-color: #B45635; background: #FBF0D9; box-shadow: 0 0 0 1px #B45635; }
+
+  .node-tag { display: inline-block; font: 11px ui-monospace, monospace; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 4px; margin-bottom: 6px; }
+  .tag-disc { background: #1E1E1E; color: #FFFFFF; }
+  .tag-inv { background: #B45635; color: #FFFFFF; }
+
+  .node-title { font-size: 14.5px; font-weight: 700; color: #1E1E1E; margin-bottom: 2px; }
+  .node-sub { font: 12.5px ui-monospace, monospace; color: #6B6963; }
+
+  .detail-box { padding: 14px 16px; border-radius: 6px; background: #FAF9F6; border: 1px solid #EAE7E0; font-size: 14px; color: #3A3834; margin-bottom: 16px; line-height: 1.55; min-height: 82px; }
+  .detail-box strong { color: #1E1E1E; }
+
+  .bottom-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .vote-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .vote-label { font: 13px ui-monospace, monospace; color: #6B6963; margin-right: 4px; }
+  .vote-btn { border: 1px solid #D9D6CE; border-radius: 5px; background: #FAF9F6; color: #1E1E1E; padding: 6px 12px; font: 13px system-ui, sans-serif; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+  .vote-btn:hover { border-color: #B45635; }
+  .vote-btn.voted { background: #1E1E1E; border-color: #1E1E1E; color: #FFFFFF; }
+
+  button.step-btn { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: #FFFFFF; padding: 7px 15px; font: 13.5px system-ui, sans-serif; font-weight: 600; cursor: pointer; transition: background 0.15s ease; }
+  button.step-btn:hover { background: #9A4629; }
+</style>
+
+<div class="card">
+  <div class="cycle-grid" id="cycleGrid"></div>
+  <div class="detail-box" id="detailBox"></div>
+
+  <div class="bottom-row">
+    <div class="vote-group" id="voteGroup">
+      <span class="vote-label">Your verdict:</span>
+      <button class="vote-btn" data-v="discovery">Discovery</button>
+      <button class="vote-btn" data-v="invention">Invention</button>
+      <button class="vote-btn" data-v="both">Both</button>
+    </div>
+    <button class="step-btn" id="nextStepBtn">Next in cycle &rarr;</button>
+  </div>
+</div>
+
+<script>
+  const STAGES = [
+    {
+      type: "Discovery",
+      tagClass: "tag-disc",
+      title: "1. A Fuzzy Pattern",
+      sub: "1 + 2 + 4 + 8 + ... = -1",
+      desc: "<strong>Nature hands you a clue.</strong> Algebraic tricks and partial sums hint that adding powers of two somehow points toward &minus;1, even though it makes no sense on the usual number line."
+    },
+    {
+      type: "Invention",
+      tagClass: "tag-inv",
+      title: "2. A Rigorous Definition",
+      sub: "Rooms, subrooms & the 2-adic metric",
+      desc: "<strong>Humans build the framework.</strong> To make that pattern solid, mathematicians invent a new rule for distance based on shared divisibility by powers of 2."
+    },
+    {
+      type: "Discovery",
+      tagClass: "tag-disc",
+      title: "3. Unexpected Worlds",
+      sub: "p-adic numbers & modern number theory",
+      desc: "<strong>The invention reveals hidden truths.</strong> Once the p-adic metrics exist, whole new number systems emerge, solving deep equations that real numbers alone could never crack."
+    },
+    {
+      type: "Invention",
+      tagClass: "tag-inv",
+      title: "4. Broadening the Rules",
+      sub: "Metric spaces & abstract algebra",
+      desc: "<strong>The cycle continues.</strong> Seeing that distance does not have to mean a ruler inspires general metric spaces, opening the door to even wilder discoveries."
+    }
+  ];
+
+  const VERDICT_NOTES = {
+    discovery: "<strong>Team Discovery:</strong> Like explorers mapping a coastline, mathematicians uncover relationships that were already waiting to be found.",
+    invention: "<strong>Team Invention:</strong> Like architects designing a bridge, mathematicians craft definitions and axioms to give ideas structure.",
+    both: "<strong>Both:</strong> Fuzzy patterns are discovered first, and rigorous definitions are invented to capture them, fueling the next discovery."
+  };
+
+  const cycleGrid = document.querySelector("#cycleGrid");
+  const detailBox = document.querySelector("#detailBox");
+  const nextStepBtn = document.querySelector("#nextStepBtn");
+  const voteBtns = document.querySelectorAll(".vote-btn");
+
+  let activeIdx = 0;
+  let votedKey = null;
+
+  function render() {
+    cycleGrid.innerHTML = "";
+    STAGES.forEach((st, idx) => {
+      const card = document.createElement("button");
+      card.className = "node" + (idx === activeIdx ? " active" : "");
+      card.innerHTML = `
+        <span class="node-tag ${st.tagClass}">${st.type}</span>
+        <div class="node-title">${st.title}</div>
+        <div class="node-sub">${st.sub}</div>
+      `;
+      card.addEventListener("click", () => {
+        activeIdx = idx;
+        votedKey = null;
+        voteBtns.forEach(b => b.classList.remove("voted"));
+        render();
+      });
+      cycleGrid.appendChild(card);
+    });
+
+    if (votedKey) {
+      detailBox.innerHTML = VERDICT_NOTES[votedKey];
+    } else {
+      detailBox.innerHTML = STAGES[activeIdx].desc;
+    }
+  }
+
+  nextStepBtn.addEventListener("click", () => {
+    activeIdx = (activeIdx + 1) % STAGES.length;
+    votedKey = null;
+    voteBtns.forEach(b => b.classList.remove("voted"));
+    render();
+  });
+
+  voteBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      voteBtns.forEach(b => b.classList.remove("voted"));
+      btn.classList.add("voted");
+      votedKey = btn.dataset.v;
+      render();
+    });
+  });
+
+  render();
+</script>
+```
 
 
