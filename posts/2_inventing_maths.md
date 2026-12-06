@@ -1163,4 +1163,176 @@ With enough time and a bit of luck, you might think to organise your numbers int
 
 You can think of zero as being in the same 'room' as all the powers of two greater than one. Then as being in the same subroom as all powers of two greater than two, and being in the same sub-subroom as powers of two greater than four, and so on, with infinitely many smaller and smaller rooms.
 
+If you think of every number lying in a hierarchy of rooms, not just zero, shift invariance will tell us where all the numbers must fall. 
 
+For example, one should be as far away from three as two is from zero. Likewise, the distance between zero and four, should be the same as that between one and five, two and six, and three and seven.
+
+```html interactive
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+
+  .controls-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .pair-pills { display: flex; gap: 8px; }
+  .pill { border: 1px solid #D9D6CE; border-radius: 5px; background: #FAF9F6; color: #1E1E1E; padding: 6px 12px; font: 13px ui-monospace, monospace; cursor: pointer; transition: all 0.15s ease; }
+  .pill:hover { background: #F1EFE9; }
+  .pill.active { background: #B45635; border-color: #B45635; color: #FFFFFF; font-weight: 600; }
+
+  .shift-control { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; justify-content: flex-end; }
+  .shift-label { font: 13.5px ui-monospace, monospace; color: #4A4843; white-space: nowrap; }
+  .shift-label strong { color: #B45635; font-size: 15px; }
+  input[type="range"] { width: 140px; accent-color: #B45635; cursor: pointer; }
+
+  .stage { background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 14px; margin-bottom: 14px; }
+
+  .grid-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 540px) { .grid-rooms { grid-template-columns: 1fr; } }
+
+  .room { border: 1.5px solid #C9C4BA; border-radius: 6px; padding: 10px; background: #FAF9F6; }
+  .room-title { font: 11.5px ui-monospace, monospace; color: #6B6963; margin-bottom: 8px; display: flex; justify-content: space-between; }
+
+  .subroom-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .subroom { border: 1.5px solid #B8B0A4; border-radius: 5px; padding: 8px; background: #F2EFE8; transition: all 0.2s ease; }
+  .subroom.shared-sub { border-color: #B45635; background: #FBF0D9; box-shadow: 0 0 0 1px #B45635; }
+  .subroom-title { font: 11px ui-monospace, monospace; color: #6B6963; margin-bottom: 6px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 5px; border: 1px solid #D9D6CE; background: #FFFFFF; font: 13px ui-monospace, monospace; font-weight: 600; color: #4A4843; transition: all 0.2s ease; }
+  .chip.active-a { background: #1E1E1E; border-color: #1E1E1E; color: #FFFFFF; transform: scale(1.08); }
+  .chip.active-b { background: #B45635; border-color: #B45635; color: #FFFFFF; transform: scale(1.08); }
+
+  .readout-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 14px; background: #FAF9F6; border: 1px solid #EAE7E0; border-radius: 6px; font: 13.5px ui-monospace, monospace; }
+  .readout-pair strong.a { color: #1E1E1E; }
+  .readout-pair strong.b { color: #B45635; }
+  .readout-depth { color: #4A4843; }
+  .readout-depth strong { color: #B45635; }
+</style>
+
+<div class="card">
+  <div class="controls-top">
+    <div class="pair-pills" id="pairPills">
+      <button class="pill" data-gap="2">Base: (0, 2)</button>
+      <button class="pill active" data-gap="4">Base: (0, 4)</button>
+    </div>
+
+    <div class="shift-control">
+      <span class="shift-label">Shift (+k): <strong id="shiftVal">+0</strong></span>
+      <input id="shiftSlider" type="range" min="0" max="7" value="0">
+    </div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="readout-bar">
+    <div class="readout-pair">
+      Comparing <strong class="a" id="numA">0</strong> and <strong class="b" id="numB">4</strong>
+    </div>
+    <div class="readout-depth" id="depthReadout">
+      Tightest shared container: <strong>Subroom (mod 4)</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+  const stage = document.querySelector("#stage");
+  const shiftSlider = document.querySelector("#shiftSlider");
+  const shiftVal = document.querySelector("#shiftVal");
+  const numAEl = document.querySelector("#numA");
+  const numBEl = document.querySelector("#numB");
+  const depthReadout = document.querySelector("#depthReadout");
+  const pills = document.querySelectorAll(".pill");
+
+  let gap = 4; // 2 or 4
+  let shift = 0;
+
+  // Numbers 0..11 organized by mod 2 rooms and mod 4 subrooms
+  const NUMBERS = Array.from({ length: 12 }, (_, i) => i);
+
+  function render() {
+    const a = shift;
+    const b = shift + gap;
+
+    shiftVal.textContent = `+${shift}`;
+    numAEl.textContent = a;
+    numBEl.textContent = b;
+
+    // Determine tightest shared container
+    const sameMod4 = (a % 4) === (b % 4);
+    depthReadout.innerHTML = sameMod4
+      ? "Tightest shared container: <strong>Subroom (mod 4)</strong>"
+      : "Tightest shared container: <strong>Room (mod 2)</strong>";
+
+    stage.innerHTML = "";
+    const grid = document.createElement("div");
+    grid.className = "grid-rooms";
+
+    // Two outer rooms: Even (mod 2 = 0) and Odd (mod 2 = 1)
+    [0, 1].forEach(rem2 => {
+      const room = document.createElement("div");
+      room.className = "room";
+
+      const rTitle = document.createElement("div");
+      rTitle.className = "room-title";
+      rTitle.innerHTML = `<span>${rem2 === 0 ? "Even Room" : "Odd Room"}</span><span>mod 2 = ${rem2}</span>`;
+      room.appendChild(rTitle);
+
+      const subPair = document.createElement("div");
+      subPair.className = "subroom-pair";
+
+      // Each room splits into two mod 4 subrooms
+      [rem2, rem2 + 2].forEach(rem4 => {
+        const sub = document.createElement("div");
+        sub.className = "subroom";
+
+        const containsA = (a % 4) === rem4;
+        const containsB = (b % 4) === rem4;
+        if (containsA && containsB) {
+          sub.classList.add("shared-sub");
+        }
+
+        const sTitle = document.createElement("div");
+        sTitle.className = "subroom-title";
+        sTitle.textContent = `Subroom (mod 4 = ${rem4})`;
+        sub.appendChild(sTitle);
+
+        const chips = document.createElement("div");
+        chips.className = "chips";
+
+        NUMBERS.filter(n => n % 4 === rem4).forEach(n => {
+          const chip = document.createElement("div");
+          chip.className = "chip";
+          if (n === a) chip.classList.add("active-a");
+          if (n === b) chip.classList.add("active-b");
+          chip.textContent = n;
+          chips.appendChild(chip);
+        });
+
+        sub.appendChild(chips);
+        subPair.appendChild(sub);
+      });
+
+      room.appendChild(subPair);
+      grid.appendChild(room);
+    });
+
+    stage.appendChild(grid);
+  }
+
+  shiftSlider.addEventListener("input", () => {
+    shift = Number(shiftSlider.value);
+    render();
+  });
+
+  pills.forEach(pill => {
+    pill.addEventListener("click", () => {
+      pills.forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      gap = Number(pill.dataset.gap);
+      render();
+    });
+  });
+
+  render();
+</script>
+```
