@@ -896,192 +896,83 @@ The idea of distance, is a function, that takes in two numbers, and outputs a nu
   body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
   .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
 
-  .rule-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
-  .rule-label { font-size: 13px; font-weight: 600; color: #4A4843; text-transform: uppercase; letter-spacing: 0.04em; }
-  .rule-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pill { border: 1px solid #D9D6CE; border-radius: 5px; background: #FAF9F6; color: #1E1E1E; padding: 6px 12px; font: 13px ui-monospace, monospace; cursor: pointer; transition: all 0.15s ease; }
-  .pill:hover { background: #F1EFE9; }
-  .pill.active { background: #B45635; border-color: #B45635; color: #FFFFFF; font-weight: 600; }
+  .display-box { text-align: center; padding: 18px 16px; background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; margin-bottom: 18px; font: 20px ui-monospace, monospace; color: #1E1E1E; }
+  .display-box strong { color: #B45635; font-size: 26px; }
 
-  .machine-stage { display: flex; flex-direction: column; gap: 16px; background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 18px 16px; margin-bottom: 16px; }
-  
-  .line-area { position: relative; height: 76px; margin: 0 22px; display: flex; align-items: center; user-select: none; }
-  .track { position: relative; width: 100%; height: 2px; background: #8E8A80; }
-  .tick { position: absolute; top: -5px; width: 1px; height: 12px; background: #B5B1A8; transform: translateX(-50%); }
-  .tick.major { height: 16px; top: -7px; width: 2px; background: #6B6963; }
-  .tick-num { position: absolute; top: 16px; transform: translateX(-50%); font: 12px ui-monospace, monospace; color: #6B6963; }
-  
-  .span-bar { position: absolute; top: -3px; height: 8px; background: #E6B566; border-radius: 4px; opacity: 0.85; pointer-events: none; }
-  
-  .handle { position: absolute; top: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; font: 12px ui-monospace, monospace; font-weight: 700; color: #FFFFFF; cursor: grab; z-index: 3; box-shadow: 0 2px 4px rgba(0,0,0,0.18); transition: transform 0.1s ease; }
-  .handle:active { cursor: grabbing; transform: translate(-50%, -50%) scale(1.12); }
-  .handle-a { background: #1E1E1E; }
-  .handle-b { background: #B45635; }
+  .sliders { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+  .slider-row { display: flex; align-items: center; gap: 14px; }
+  .slider-label { width: 64px; font: 14px ui-monospace, monospace; font-weight: 600; color: #4A4843; }
+  .slider-label span { color: #1E1E1E; }
+  input[type="range"] { flex: 1; accent-color: #B45635; cursor: pointer; }
+  input[type="range"].accent-dark { accent-color: #1E1E1E; }
 
-  .function-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: #FAF9F6; border: 1px solid #EAE7E0; border-radius: 6px; font: 14px ui-monospace, monospace; }
-  .inputs-readout { display: flex; align-items: center; gap: 10px; color: #4A4843; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 700; color: #FFFFFF; }
-  .badge-a { background: #1E1E1E; }
-  .badge-b { background: #B45635; }
-
-  .output-readout { font-size: 16px; color: #1E1E1E; }
-  .output-readout strong { color: #B45635; font-size: 20px; }
-
-  .note-bar { font-size: 13.5px; color: #57544E; line-height: 1.45; }
-  .note-bar strong { color: #1E1E1E; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mode-btn { flex: 1; min-width: 120px; border: 1px solid #D9D6CE; border-radius: 5px; background: #FAF9F6; color: #1E1E1E; padding: 9px 12px; font: 13.5px ui-monospace, monospace; cursor: pointer; transition: all 0.15s ease; text-align: center; }
+  .mode-btn:hover { background: #F1EFE9; }
+  .mode-btn.active { background: #B45635; border-color: #B45635; color: #FFFFFF; font-weight: 600; }
 </style>
 
 <div class="card">
-  <div class="rule-bar">
-    <span class="rule-label">Distance Function d(a, b)</span>
-    <div class="rule-pills" id="rulePills">
-      <button class="pill active" data-rule="standard">|a &minus; b| (Usual)</button>
-      <button class="pill" data-rule="discrete">0 or 1 (Discrete)</button>
-      <button class="pill" data-rule="signed">a &minus; b (Broken?)</button>
+  <div class="display-box">
+    dist(<span id="dispA">-2</span>, <span id="dispB">3</span>) = <strong id="dispOut">5</strong>
+  </div>
+
+  <div class="sliders">
+    <div class="slider-row">
+      <div class="slider-label">a = <span id="valA">-2</span></div>
+      <input id="sliderA" class="accent-dark" type="range" min="-10" max="10" value="-2">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label">b = <span id="valB">3</span></div>
+      <input id="sliderB" type="range" min="-10" max="10" value="3">
     </div>
   </div>
 
-  <div class="machine-stage">
-    <div class="line-area" id="lineArea">
-      <div class="track" id="track">
-        <div class="span-bar" id="spanBar"></div>
-        <div class="handle handle-a" id="handleA" title="Drag point a">a</div>
-        <div class="handle handle-b" id="handleB" title="Drag point b">b</div>
-      </div>
-    </div>
-
-    <div class="function-box">
-      <div class="inputs-readout">
-        <span>Inputs:</span>
-        <span><span class="badge badge-a">a</span> = <strong id="valA">-2</strong></span>
-        <span><span class="badge badge-b">b</span> = <strong id="valB">3</strong></span>
-      </div>
-      <div class="output-readout">
-        d(<span id="fnA">-2</span>, <span id="fnB">3</span>) = <strong id="outputVal">5</strong>
-      </div>
-    </div>
-  </div>
-
-  <div class="note-bar" id="noteBar">
-    <strong>Usual distance:</strong> Counts the number of steps between <em>a</em> and <em>b</em>. Notice that swapping <em>a</em> and <em>b</em> gives the exact same output, and overlapping them gives 0.
+  <div class="modes" id="modes">
+    <button class="mode-btn active" data-mode="usual">|a &minus; b|</button>
+    <button class="mode-btn" data-mode="discrete">0 or 1</button>
+    <button class="mode-btn" data-mode="signed">a &minus; b</button>
   </div>
 </div>
 
 <script>
-  const lineArea = document.querySelector("#lineArea");
-  const track = document.querySelector("#track");
-  const spanBar = document.querySelector("#spanBar");
-  const handleA = document.querySelector("#handleA");
-  const handleB = document.querySelector("#handleB");
-
+  const dispA = document.querySelector("#dispA");
+  const dispB = document.querySelector("#dispB");
+  const dispOut = document.querySelector("#dispOut");
   const valA = document.querySelector("#valA");
   const valB = document.querySelector("#valB");
-  const fnA = document.querySelector("#fnA");
-  const fnB = document.querySelector("#fnB");
-  const outputVal = document.querySelector("#outputVal");
-  const noteBar = document.querySelector("#noteBar");
-  const pills = document.querySelectorAll(".pill");
+  const sliderA = document.querySelector("#sliderA");
+  const sliderB = document.querySelector("#sliderB");
+  const modeBtns = document.querySelectorAll(".mode-btn");
 
-  const MIN = -5;
-  const MAX = 5;
-  let posA = -2;
-  let posB = 3;
-  let currentRule = "standard";
-  let dragging = null;
+  let mode = "usual";
 
-  // Build integer ticks from -5 to 5
-  for (let i = MIN; i <= MAX; i++) {
-    const pct = ((i - MIN) / (MAX - MIN)) * 100;
-    const tick = document.createElement("div");
-    tick.className = i === 0 ? "tick major" : "tick";
-    tick.style.left = `${pct}%`;
-    track.appendChild(tick);
-
-    const label = document.createElement("div");
-    label.className = "tick-num";
-    label.style.left = `${pct}%`;
-    label.textContent = i;
-    track.appendChild(label);
-  }
-
-  function computeDistance(a, b, rule) {
-    if (rule === "standard") return Math.abs(a - b);
-    if (rule === "discrete") return a === b ? 0 : 1;
-    if (rule === "signed") return a - b;
+  function calc(a, b, m) {
+    if (m === "usual") return Math.abs(a - b);
+    if (m === "discrete") return a === b ? 0 : 1;
+    if (m === "signed") return a - b;
     return 0;
   }
 
   function render() {
-    const pctA = ((posA - MIN) / (MAX - MIN)) * 100;
-    const pctB = ((posB - MIN) / (MAX - MIN)) * 100;
+    const a = Number(sliderA.value);
+    const b = Number(sliderB.value);
 
-    handleA.style.left = `${pctA}%`;
-    handleB.style.left = `${pctB}%`;
-
-    const leftPct = Math.min(pctA, pctB);
-    const widthPct = Math.abs(pctA - pctB);
-    spanBar.style.left = `${leftPct}%`;
-    spanBar.style.width = `${widthPct}%`;
-
-    // Offset overlapping handles slightly so both remain grabbable
-    if (posA === posB) {
-      handleA.style.top = "36%";
-      handleB.style.top = "64%";
-    } else {
-      handleA.style.top = "50%";
-      handleB.style.top = "50%";
-    }
-
-    valA.textContent = posA;
-    valB.textContent = posB;
-    fnA.textContent = posA;
-    fnB.textContent = posB;
-
-    const d = computeDistance(posA, posB, currentRule);
-    outputVal.textContent = d;
-
-    if (currentRule === "standard") {
-      noteBar.innerHTML = "<strong>Usual distance:</strong> Counts the steps between <em>a</em> and <em>b</em>. Swapping <em>a</em> and <em>b</em> gives the same answer, and overlapping them gives 0.";
-    } else if (currentRule === "discrete") {
-      noteBar.innerHTML = "<strong>Discrete distance:</strong> Outputs 0 if <em>a</em> and <em>b</em> are the exact same point, and 1 otherwise. Weird, yet completely valid mathematically!";
-    } else if (currentRule === "signed") {
-      noteBar.innerHTML = "<strong>Wait a second:</strong> If <em>a</em> is to the left of <em>b</em>, <em>a &minus; b</em> is negative! Can two numbers be &minus;" + Math.abs(d) + " units apart? That breaks our intuition of distance.";
-    }
+    valA.textContent = a;
+    valB.textContent = b;
+    dispA.textContent = a;
+    dispB.textContent = b;
+    dispOut.textContent = calc(a, b, mode);
   }
 
-  function updateFromClientX(clientX) {
-    const rect = track.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const snapped = Math.round(MIN + ratio * (MAX - MIN));
-    if (dragging === "a") posA = snapped;
-    if (dragging === "b") posB = snapped;
-    render();
-  }
+  sliderA.addEventListener("input", render);
+  sliderB.addEventListener("input", render);
 
-  handleA.addEventListener("pointerdown", (e) => {
-    dragging = "a";
-    handleA.setPointerCapture(e.pointerId);
-  });
-
-  handleB.addEventListener("pointerdown", (e) => {
-    dragging = "b";
-    handleB.setPointerCapture(e.pointerId);
-  });
-
-  window.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    updateFromClientX(e.clientX);
-  });
-
-  window.addEventListener("pointerup", () => {
-    dragging = null;
-  });
-
-  pills.forEach((pill) => {
-    pill.addEventListener("click", () => {
-      pills.forEach((p) => p.classList.remove("active"));
-      pill.classList.add("active");
-      currentRule = pill.dataset.rule;
+  modeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      modeBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      mode = btn.dataset.mode;
       render();
     });
   });
@@ -1089,8 +980,6 @@ The idea of distance, is a function, that takes in two numbers, and outputs a nu
   render();
 </script>
 ```
-
-
 
 
 
