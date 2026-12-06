@@ -1271,3 +1271,139 @@ For example, one should be as far away from three as two is from zero. Likewise,
   render();
 </script>
 ```
+
+If you continue like this, you'll see which rooms, subrooms, sub-subrooms, and so on, successive numbers must fall in to.
+
+You can also deduce where negative numbers must fall.
+
+```html interactive
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #FAF9F6; color: #1E1E1E; font: 15px/1.5 system-ui, sans-serif; }
+  .card { max-width: 720px; margin: auto; border: 1px solid #E5E2DC; border-radius: 8px; padding: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .current-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: 36px; padding: 0 12px; border-radius: 6px; background: #1E1E1E; color: #FFFFFF; font: 16px ui-monospace, monospace; font-weight: 700; }
+
+  .controls { display: flex; gap: 8px; }
+  button { border: 1px solid #B45635; border-radius: 5px; background: #B45635; color: #FFFFFF; padding: 7px 14px; font: 14px ui-monospace, monospace; font-weight: 600; cursor: pointer; transition: background 0.15s ease; }
+  button:hover:not(:disabled) { background: #9A4629; }
+  button:disabled { opacity: 0.4; cursor: default; }
+
+  .stage { background: #FDFCFB; border: 1px solid #D9D6CE; border-radius: 6px; padding: 14px; }
+  .grid-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .grid-rooms { grid-template-columns: 1fr; } }
+
+  .room { border: 1.5px solid #C9C4BA; border-radius: 6px; padding: 10px; background: #FAF9F6; }
+  .subroom-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .subroom { border: 1.5px solid #B8B0A4; border-radius: 5px; padding: 8px; background: #F2EFE8; }
+  .subsub-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .subsub { border: 1px solid #A69D8E; border-radius: 4px; padding: 6px; background: #EAE6DC; display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 78px; transition: all 0.2s ease; }
+  .subsub.active-box { border-color: #B45635; background: #FBF0D9; box-shadow: 0 0 0 1.5px #B45635; }
+
+  .chip { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 28px; border-radius: 4px; border: 1px solid #D9D6CE; background: #FFFFFF; font: 12.5px ui-monospace, monospace; font-weight: 600; color: #4A4843; transition: all 0.2s ease; }
+  .chip.selected { background: #B45635; border-color: #B45635; color: #FFFFFF; transform: scale(1.08); }
+</style>
+
+<div class="card">
+  <div class="top-bar">
+    <div class="current-chip" id="currentChip">0</div>
+    <div class="controls">
+      <button id="prevBtn">&minus;1</button>
+      <button id="nextBtn">+1</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+  const stage = document.querySelector("#stage");
+  const currentChip = document.querySelector("#currentChip");
+  const prevBtn = document.querySelector("#prevBtn");
+  const nextBtn = document.querySelector("#nextBtn");
+
+  // Integers from -8 to 7 (16 consecutive numbers, 2 per sub-subroom)
+  const MIN = -8;
+  const MAX = 7;
+  const NUMBERS = Array.from({ length: MAX - MIN + 1 }, (_, i) => MIN + i);
+
+  let current = 0;
+
+  function mod(n, m) {
+    return ((n % m) + m) % m;
+  }
+
+  function render() {
+    currentChip.textContent = current;
+    prevBtn.disabled = current <= MIN;
+    nextBtn.disabled = current >= MAX;
+
+    stage.innerHTML = "";
+    const grid = document.createElement("div");
+    grid.className = "grid-rooms";
+
+    // Level 1: Rooms (mod 2)
+    [0, 1].forEach(r2 => {
+      const room = document.createElement("div");
+      room.className = "room";
+
+      const subPair = document.createElement("div");
+      subPair.className = "subroom-pair";
+
+      // Level 2: Subrooms (mod 4)
+      [r2, r2 + 2].forEach(r4 => {
+        const sub = document.createElement("div");
+        sub.className = "subroom";
+
+        const subsubPair = document.createElement("div");
+        subsubPair.className = "subsub-pair";
+
+        // Level 3: Sub-subrooms (mod 8)
+        [r4, r4 + 4].forEach(r8 => {
+          const box = document.createElement("div");
+          box.className = "subsub";
+
+          if (mod(current, 8) === r8) {
+            box.classList.add("active-box");
+          }
+
+          NUMBERS.filter(n => mod(n, 8) === r8).forEach(n => {
+            const chip = document.createElement("div");
+            chip.className = "chip";
+            if (n === current) chip.classList.add("selected");
+            chip.textContent = n;
+            box.appendChild(chip);
+          });
+
+          subsubPair.appendChild(box);
+        });
+
+        sub.appendChild(subsubPair);
+        subPair.appendChild(sub);
+      });
+
+      room.appendChild(subPair);
+      grid.appendChild(room);
+    });
+
+    stage.appendChild(grid);
+  }
+
+  prevBtn.addEventListener("click", () => {
+    if (current > MIN) {
+      current--;
+      render();
+    }
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (current < MAX) {
+      current++;
+      render();
+    }
+  });
+
+  render();
+</script>
+```
